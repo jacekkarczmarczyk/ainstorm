@@ -1,0 +1,8 @@
+{
+  "name": "ain-panel",
+  "version": "0.1.0",
+  "description": "ainstorm tasks of this project in a side pane: what Claude works on, the queue, tick, add, filter, preview",
+  "author": { "name": "Jacek Karczmarczyk" },
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}

@@ -7,6 +7,11 @@
       "name": "ainstorm",
       "source": "./plugin",
       "description": "Keeps a map of the task graph of your Claude Code work: subtasks, side issues parked for later, plans, commits and questions, viewable and editable in a local web UI."
+    },
+    {
+      "name": "ain-panel",
+      "source": "./panel",
+      "description": "WIP: ainstorm tasks of the current project in a Claude Code side pane."
     }
   ]
 }
