@@ -3,7 +3,10 @@ import type { Server } from 'node:http';
 import { PassThrough } from 'node:stream';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { parseCommit, permissionDetail, runHook, type HookDeps, type HookInput } from '../scripts/hooks.ts';
-import { createApi } from '../scripts/lib.ts';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createApi, currentSessionId } from '../scripts/lib.ts';
 import { handle, serve, type McpOptions } from '../scripts/mcpServer.ts';
 
 const TOKEN = 'f'.repeat(64);
@@ -23,7 +26,7 @@ beforeEach(async () => {
   const port = await listenLoopback(server, 0);
   const api = createApi(TOKEN, port);
   deps = { api, ensureDaemon: async () => true };
-  mcp = { api, sessionId: SESSION, instructions: 'i', ensureDaemon: async () => true };
+  mcp = { api, sessionId: () => SESSION, instructions: 'i', ensureDaemon: async () => true };
 });
 afterEach(() => new Promise<void>(resolve => { server.closeAllConnections(); server.close(() => resolve()); }));
 
@@ -56,7 +59,7 @@ describe('hooks', () => {
   it('a prompt copied from the map for no particular session adds the session; one for another session does not', async () => {
     await start(OTHER);
     await runHook({ session_id: OTHER, hook_event_name: 'UserPromptSubmit', prompt: 'x' }, deps);
-    await handle({ ...mcp, sessionId: OTHER }, { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'task_create', arguments: { title: 'Zadanie' } } });
+    await handle({ ...mcp, sessionId: () => OTHER }, { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'task_create', arguments: { title: 'Zadanie' } } });
     const forOther = daemon.execute({ type: 'requestSession', request: 'run', taskId: 'PRJ-1', sessionId: OTHER }).changeId;
     const blocked = await hook({ hook_event_name: 'UserPromptSubmit', cwd: '/work/shop/api', prompt: `[ainstorm #${forOther} · session ${OTHER.slice(0, 8)} · shop]\nStart` });
     expect(blocked).toMatchObject({ decision: 'block' });
@@ -166,6 +169,28 @@ describe('hooks', () => {
   });
 });
 
+describe('currentSessionId', () => {
+  const PPID = 4242;
+  let dir: string;
+  beforeEach(() => { dir = mkdtempSync(join(tmpdir(), 'ainstorm-sessions-')); });
+  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+  const record = (content: string) => writeFileSync(join(dir, `${PPID}.json`), content);
+  const current = () => currentSessionId(SESSION, { dir, ppid: PPID });
+
+  it('gives the conversation Claude Code runs now, from the record of its process', () => {
+    record(JSON.stringify({ pid: PPID, sessionId: OTHER, cwd: 'C:\\work' }));
+    expect(current()).toBe(OTHER);
+  });
+
+  it('falls back to the session the server started with on anything unexpected, without throwing', () => {
+    expect(current()).toBe(SESSION);
+    for (const content of ['{not json', JSON.stringify({ pid: PPID }), JSON.stringify({ pid: PPID, sessionId: 'abc' }), JSON.stringify({ pid: 1, sessionId: OTHER }), 'null']) {
+      record(content);
+      expect(current(), content).toBe(SESSION);
+    }
+  });
+});
+
 describe('MCP proxy', () => {
   it('lists the daemon\'s tools and forwards calls for its own session', async () => {
     await start();
@@ -176,9 +201,23 @@ describe('MCP proxy', () => {
     expect((await tool('task_tree', {})).content[0]!.text).toBe('- PRJ-1 [todo] Pierwsze');
   });
 
+  it('asks for the session on every call, so calls follow /resume and /clear in a running process', async () => {
+    await start();
+    await start(OTHER);
+    let current = SESSION;
+    const following: McpOptions = { ...mcp, sessionId: () => current };
+    const create = (title: string) => handle(following, { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'task_create', arguments: { title } } });
+    await create('Przed przełączeniem');
+    current = OTHER;
+    await create('Po przełączeniu');
+    const sessionsOf = (title: string) => daemon.snapshot().tasks.find(t => t.title === title)!.sessionIds;
+    expect(sessionsOf('Przed przełączeniem')).toEqual([SESSION]);
+    expect(sessionsOf('Po przełączeniu')).toEqual([OTHER]);
+  });
+
   it('a new, untracked session continues an earlier one: first only what it is, then on confirm', async () => {
     await start(OTHER);
-    await handle({ ...mcp, sessionId: OTHER }, { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'task_create', arguments: { title: 'Zadanie' } } });
+    await handle({ ...mcp, sessionId: () => OTHER }, { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'task_create', arguments: { title: 'Zadanie' } } });
     const preview = JSON.parse((await tool('session_continue', { from: OTHER.slice(0, 8) })).content[0]!.text) as Record<string, unknown>;
     expect(preview).toMatchObject({ session: OTHER, openTasks: 1, confirmed: false });
     expect(daemon.snapshot().sessions.some(s => s.id === SESSION)).toBe(false);

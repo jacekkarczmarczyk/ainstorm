@@ -18,7 +18,8 @@ interface Request {
 
 export interface McpOptions {
   api: Api;
-  sessionId: string;
+  /** The session the calls are made for, asked on every call: /resume and /clear switch it in a running process */
+  sessionId: () => string;
   instructions: string;
   /** Starts the daemon when it does not answer; true once it runs */
   ensureDaemon(): Promise<boolean>;
@@ -69,7 +70,8 @@ export async function handle(options: McpOptions, request: Request): Promise<unk
       const name = String(request.params?.name ?? '');
       if (!/^[a-z_]{1,40}$/.test(name)) throw new RpcError(-32602, `Unknown tool ${name}`);
       try {
-        const result = await call(options, () => options.api<{ text: string; isError: boolean }>('POST', `/api/sessions/${options.sessionId}/tools/${name}`, request.params?.arguments ?? {}));
+        const sessionId = options.sessionId();
+        const result = await call(options, () => options.api<{ text: string; isError: boolean }>('POST', `/api/sessions/${sessionId}/tools/${name}`, request.params?.arguments ?? {}));
         return { content: [{ type: 'text', text: result.text }], isError: result.isError };
       } catch (error) {
         return { content: [{ type: 'text', text: error instanceof Error && error.message !== REFUSED ? error.message : UNAVAILABLE }], isError: true };

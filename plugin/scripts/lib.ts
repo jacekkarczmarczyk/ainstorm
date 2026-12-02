@@ -22,6 +22,23 @@ export function readJsonFile<T>(path: string): T | null {
   }
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * The conversation the Claude Code process runs now. /resume and /clear switch it inside the same process, while the
+ * environment of this MCP server keeps the id it started with; Claude Code records the current one in
+ * <config dir>/sessions/<its pid>.json. Only that one file is read (the folder also holds secret *.key files); anything
+ * unexpected gives the fallback.
+ */
+export function currentSessionId(fallback: string, options: { dir?: string; ppid?: number } = {}): string {
+  const dir = options.dir ?? join(process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude'), 'sessions');
+  const ppid = options.ppid ?? process.ppid;
+  if (!Number.isSafeInteger(ppid) || ppid <= 0) return fallback;
+  const record = readJsonFile<{ pid?: unknown; sessionId?: unknown }>(join(dir, `${ppid}.json`));
+  if (!record || typeof record !== 'object' || record.pid !== ppid) return fallback;
+  return typeof record.sessionId === 'string' && UUID.test(record.sessionId) ? record.sessionId : fallback;
+}
+
 /** Token from the user's private config; empty when ainstorm has never run (calls then fail and hooks stay silent). */
 export const readToken = (): string => readJsonFile<{ token?: string }>(join(DIR, 'config.json'))?.token ?? '';
 
