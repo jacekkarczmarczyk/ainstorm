@@ -2,7 +2,7 @@
 import { matchesQuery } from '@ainstorm/core';
 import { Check, ChevronDown } from '@lucide/vue';
 import { computed, ref, useId } from 'vue';
-import type { RouteLocationRaw } from 'vue-router';
+import { type RouteLocationRaw, useRouter } from 'vue-router';
 import { usePopover } from '../composables/usePopover.ts';
 
 /**
@@ -21,6 +21,8 @@ export interface PickerItem {
   attention?: boolean;
   /** Shown but not pickable; the hint says why */
   disabled?: boolean;
+  /** The page picking it opens: the item is a link, so a middle or Ctrl click opens that page in a new tab */
+  to?: RouteLocationRaw;
 }
 
 const props = defineProps<{
@@ -46,6 +48,16 @@ function pick(item: PickerItem | undefined) {
   if (!item || item.disabled) return;
   open.value = false;
   if (item.value !== props.modelValue) emit('update:modelValue', item.value);
+}
+
+const router = useRouter();
+const href = (item: PickerItem) => (item.to && !item.disabled ? router.resolve(item.to).href : undefined);
+
+// A plain click picks; with Ctrl, Cmd or Shift the browser opens the link in a new tab or window
+function onClick(e: MouseEvent, item: PickerItem) {
+  if (href(item) && (e.ctrlKey || e.metaKey || e.shiftKey)) return;
+  e.preventDefault();
+  pick(item);
 }
 
 function scrollToActive() {
@@ -96,13 +108,16 @@ function onKey(e: KeyboardEvent) {
         <li
           v-for="(item, i) in shown" :id="`${id}-${i}`" :key="item.value" role="option" :aria-selected="item.value === modelValue"
           :aria-disabled="item.disabled || undefined" class="option" :class="{ active: i === active, disabled: item.disabled }"
-          @click="pick(item)" @pointermove="active = i"
+          @pointermove="active = i"
         >
-          <span class="mark" aria-hidden="true"><Check v-if="item.value === modelValue" :size="13" /></span>
-          <span class="text">
-            <span class="name"><span v-if="item.attention" class="dot" aria-hidden="true"></span><span v-if="item.code" class="code">{{ item.code }}</span><slot name="label" :item="item">{{ item.label }}</slot></span>
-            <span v-if="item.hint" class="hint">{{ item.hint }}</span>
-          </span>
+          <!-- A link when the item leads to a page, out of the tab order: the search box's arrows move through the list -->
+          <component :is="href(item) ? 'a' : 'span'" :href="href(item)" :tabindex="href(item) ? -1 : undefined" class="row" @click="onClick($event, item)">
+            <span class="mark" aria-hidden="true"><Check v-if="item.value === modelValue" :size="13" /></span>
+            <span class="text">
+              <span class="name"><span v-if="item.attention" class="dot" aria-hidden="true"></span><span v-if="item.code" class="code">{{ item.code }}</span><slot name="label" :item="item">{{ item.label }}</slot></span>
+              <span v-if="item.hint" class="hint">{{ item.hint }}</span>
+            </span>
+          </component>
         </li>
       </ul>
       <p v-if="!shown.length" class="empty">{{ $t('filter.nothing') }}</p>
@@ -129,7 +144,8 @@ function onKey(e: KeyboardEvent) {
 .pop { z-index: 30; max-width: calc(100vw - 32px); max-height: 440px; gap: 6px; padding: 8px; }
 .pop .input { width: 100%; font-size: var(--fs-m); }
 .list { list-style: none; margin: 0; padding: 0; overflow: auto; min-height: 0; display: grid; gap: 1px; }
-.option { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 6px; padding: 5px 6px; border-radius: 5px; cursor: pointer; font-size: var(--fs-m); }
+.option { border-radius: 5px; cursor: pointer; font-size: var(--fs-m); }
+.row { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 6px; padding: 5px 6px; color: inherit; text-decoration: none; cursor: inherit; }
 .option.active { background: var(--sunk); }
 .option.disabled { cursor: default; opacity: .45; }
 .option.disabled.active { background: none; }

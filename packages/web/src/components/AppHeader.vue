@@ -3,7 +3,7 @@ import { listSessions, sessionStatusKey, shortId } from '@ainstorm/core';
 import { Contrast } from '@lucide/vue';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRoute, useRouter } from 'vue-router';
+import { type RouteLocationRaw, useRoute, useRouter } from 'vue-router';
 import { useFormat } from '../composables/useFormat.ts';
 import { SESSION_VIEWS } from '../router.ts';
 import { useSelection } from '../composables/useSelection.ts';
@@ -35,22 +35,27 @@ const projectModel = computed({
 });
 // The project overview is the project's name in the header, not an item of this list. From a session view another
 // session opens in the same view with the same filters
+function sessionTarget(id: string): RouteLocationRaw {
+  return view.value && SESSION_VIEWS.includes(view.value)
+    ? { name: view.value, params: { sessionId: map.sessionParam(id) }, query: route.query }
+    : { name: 'tree', params: { sessionId: map.sessionParam(id) } };
+}
 const sessionModel = computed({
   get: () => session.value?.id ?? '',
   set: (id: string) => {
-    if (!id) return;
-    if (view.value && SESSION_VIEWS.includes(view.value)) {
-      void router.push({ name: view.value, params: { sessionId: map.sessionParam(id) }, query: route.query });
-    } else openSession(id);
+    if (id) void router.push(sessionTarget(id));
   },
 });
 
-// All projects are the start page, reached by the logo
-const projectItems = computed<PickerItem[]>(() => map.snapshot.projects.map(p => ({ value: p.key, code: p.key, label: p.name })));
+// All projects are the start page, reached by the logo. Each item links to its page, so a middle click opens it in a
+// new tab
+const projectItems = computed<PickerItem[]>(() => map.snapshot.projects.map(p => ({
+  value: p.key, code: p.key, label: p.name, to: { name: 'project', params: { projectKey: p.key } },
+})));
 // Sessions by latest activity, searchable by title and id
 const sessionItems = computed<PickerItem[]>(() => [
   ...sessions.value.map(s => ({
-    value: s.id, label: s.title, keywords: s.id, attention: s.status === 'waiting',
+    value: s.id, label: s.title, keywords: s.id, attention: s.status === 'waiting', to: sessionTarget(s.id),
     hint: `${shortId(s.id)} · ${t(`sessionStatus.${sessionStatusKey(s)}`)} · ${when(map.summaryById.get(s.id)?.lastActivityAt ?? s.startedAt)}`,
   })),
 ]);
