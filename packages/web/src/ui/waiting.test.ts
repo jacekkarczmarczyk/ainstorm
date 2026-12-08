@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { describeWaiting, waitingKind } from './waiting.ts';
 
 const T0 = '2026-11-01T10:00:00.000Z';
-const base = { owner: 'me', ask: null } as unknown as Task;
+const base = { owner: 'me', ask: null, questions: [] } as unknown as Task;
+const question = (fields: Partial<Task['questions'][number]> = {}) =>
+  ({ id: 'q', sessionId: null, text: '?', options: null, multi: false, askedAt: T0, answer: null, dismissed: null, ...fields }) as Task['questions'][number];
 const session = (waiting: Session['waiting'], status: Session['status'] = 'waiting') => ({ status, waiting }) as Session;
 
 describe('waitingKind', () => {
@@ -12,6 +14,13 @@ describe('waitingKind', () => {
     expect(waitingKind({ ...base, ask: 'action' })).toBe('action');
     expect(waitingKind({ ...base, ask: null })).toBe('decision');
     expect(waitingKind({ ...base, owner: 'claude' })).toBe('start');
+  });
+
+  it('asks for an answer when a task of Claude\'s has an open question, and for approval once it is answered', () => {
+    const claude = { ...base, owner: 'claude' } as Task;
+    expect(waitingKind({ ...claude, questions: [question()] })).toBe('decision');
+    expect(waitingKind({ ...claude, questions: [question({ answer: { text: 'a', at: T0 } })] })).toBe('start');
+    expect(waitingKind({ ...claude, questions: [question({ dismissed: { at: T0, reason: 'x' } as never })] })).toBe('start');
   });
 });
 

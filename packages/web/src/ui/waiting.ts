@@ -1,4 +1,4 @@
-import type { Session, Task } from '@ainstorm/core';
+import { openQuestions, type Session, type Task } from '@ainstorm/core';
 
 /**
  * What a waiting session needs from the user: a decision, an action of theirs, approval of a prepared plan,
@@ -16,7 +16,8 @@ export interface WaitingInfo {
 }
 
 export function waitingKind(task: Task): Exclude<WaitingKind, 'permission'> {
-  if (task.owner === 'claude') return 'start';
+  // A task of Claude's waits for approval of its plan, unless Claude asked a question in it: then for the answer
+  if (task.owner === 'claude') return openQuestions(task).length > 0 ? 'decision' : 'start';
   return task.ask === 'action' ? 'action' : 'decision';
 }
 
