@@ -11,6 +11,7 @@ test.beforeEach(async ({ page }) => {
 
 const dialog = (page: Page) => page.getByRole('dialog', { name: /\?$/ });
 const toast = (page: Page) => page.locator('.toast').last();
+// The settings sit at the foot of the sidebar
 const openSettings = async (page: Page, section: string) => {
   await page.getByRole('button', { name: 'Open settings' }).click();
   await page.getByRole('navigation', { name: 'Settings sections' }).getByRole('button', { name: section }).click();
@@ -721,25 +722,18 @@ test('the project focus can be cleared after confirming, and undone', async ({ p
   await expect(page.getByRole('button', { name: 'Clear project focus' })).toBeVisible();
 });
 
-test('the header picks the project and the session, with search', async ({ page }) => {
+test('the sidebar leads to the projects and their sessions', async ({ page }) => {
+  const nav = page.getByRole('navigation', { name: 'Projects and sessions' });
   await page.goto('/');
-  await page.getByRole('button', { name: /^Project:/ }).click();
-  await page.getByPlaceholder('Find a project…').fill('book');
-  await page.getByRole('option', { name: /bookkeeping/ }).click();
+  await nav.getByRole('link', { name: /bookkeeping/ }).click();
   await expect(page).toHaveURL(/\/p\/PP$/);
 
-  // Keyboard: search by session id, Enter picks the highlighted one
-  await page.getByRole('button', { name: /^Session:/ }).click();
-  await expect(page.getByPlaceholder('Find a session by title or id…')).toBeFocused();
-  await page.keyboard.type('7b4c4db1');
-  await page.keyboard.press('Enter');
+  // The current project is open in the list, with its sessions
+  await nav.locator('.sb-sessions').getByRole('link', { name: /Invoice module cleanup/ }).click();
   await expect(page).toHaveURL(/\/s\/7b4c4db1\/tree$/);
 
-  // The project's name leads to its overview; the arrow next to it picks another project
-  const header = page.getByRole('banner');
-  await header.getByRole('link', { name: 'bookkeeping' }).click();
-  await expect(page).toHaveURL(/\/p\/PP$/);
-  await header.getByRole('button', { name: 'Project: pick another' }).click();
-  await page.getByRole('option', { name: /shop/ }).click();
+  // Another project opens from its name and its sessions show, as the current project
+  await nav.getByRole('link', { name: /shop/ }).click();
   await expect(page).toHaveURL(/\/p\/PRJ$/);
+  await expect(nav.locator('.sb-sessions').getByRole('link', { name: /Cart and payments rework/ })).toBeVisible();
 });

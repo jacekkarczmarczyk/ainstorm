@@ -29,6 +29,12 @@ export const enGB = {
     project: 'Project', views: 'Views', session: 'Session', pickAnother: '{what}: pick another', waitingOnYou: '{n} session waiting on you | {n} sessions waiting on you', forYou: '{n} task for you | {n} tasks for you',
     theme: { auto: 'Auto', light: 'Light', dark: 'Dark' }, themeLabel: 'Theme: {theme}. Click to change.',
   },
+  sidebar: {
+    label: 'Projects and sessions', home: 'All projects', waiting: 'Waiting on you', projects: 'Projects',
+    more: 'All {n} sessions', noSessions: 'No open sessions', expand: 'Show the sessions of {name}', collapse: 'Hide the sessions of {name}',
+    hide: 'Hide the sidebar', hideHint: 'Hide the sidebar ([)', show: 'Show the sidebar', showHint: 'Show the sidebar ([)',
+    open: 'Open the navigation', close: 'Close the navigation',
+  },
   filter: {
     search: 'Search by number, title or description…', searchLabel: 'Search tasks',
     clearAll: 'Clear filters', find: 'Find…', help: 'Click once to show only these, twice to hide them, a third time to clear.',
@@ -37,7 +43,7 @@ export const enGB = {
     quickLabel: { open: 'Open', inProgress: 'In progress' },
     quickHelp: { open: 'Only open tasks: to do, in progress, blocked or deferred', inProgress: 'Only tasks in progress or blocked' },
   },
-  tree: { addTask: 'Add task', hideClosed: 'Hide closed branches', empty: 'Nothing matches these filters.', expand: 'Expand {id}', collapse: 'Collapse {id}' },
+  tree: { addTask: 'Add task', empty: 'Nothing matches these filters.', expand: 'Expand {id}', collapse: 'Collapse {id}' },
   task: {
     markDone: 'Mark {id} as done', select: 'Select {id}', changeStatus: 'Status of {id}', you: 'You · {ask}', waitsForLabel: 'waits for', focus: 'focus',
     proposal: 'Claude · proposal', proposalHelp: 'Claude presents an opinion and options first; then it becomes your decision.',
@@ -189,6 +195,7 @@ export const enGB = {
   },
   session: {
     copyResume: 'Copy resume command', copyContinue: 'Copy continue command',
+    resumeShort: 'Resume', continueShort: 'Continue', archiveShort: 'Archive',
     copyContinueHelp: 'Paste it into a new Claude Code session: after you confirm, it takes over the open tasks of this session, and this one is archived.',
     continues: 'Continues', continuedIn: 'Continued in', notFound: 'This session does not exist or was removed.', backHome: 'Back to the project',
     historyEmpty: 'No events in this session yet.',

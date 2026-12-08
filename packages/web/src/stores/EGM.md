@@ -22,7 +22,7 @@ orchestrated by `../composables/useTaskActions.ts`, which combines `map`, `ui`, 
   - persisted: `projectKey`, `theme`, `detailWidth`, `notifyAuto`, `notifyWaiting`, `showOutline`, `pluginDir`,
     `promptLanguage`, `confirm` (computed over stored overrides)
   - URL-backed: `filter` (computed from the route query), `patchFilter(patch)`, `resetFilter()`
-  - in-memory: `collapsed`, `hideClosedBranches`, `panelHidden`, `sheetOpen`; `toggleCollapsed(id)`, `expand(ids)`,
+  - in-memory: `collapsed`, `panelHidden`, `sheetOpen`; `toggleCollapsed(id)`, `expand(ids)`,
     `setConfirm(action, value)`, `cycleTheme()`
   - exports: `ui.ts:Theme`, `ui.ts:DETAIL_WIDTH`, `ui.ts:SESSION_ACTIONS`, `ui.ts:SessionAction`,
     `ui.ts:ConfirmSettings`

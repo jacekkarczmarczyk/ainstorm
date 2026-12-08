@@ -51,7 +51,6 @@ export const useUiStore = defineStore('ui', () => {
     void router.replace({ query: { ...rest, ...filterToQuery(next) } });
   }
   const collapsed = ref(new Set<string>());
-  const hideClosedBranches = ref(false);
   const panelHidden = ref(false);
   const sheetOpen = ref(false);
 
@@ -77,7 +76,7 @@ export const useUiStore = defineStore('ui', () => {
   }
 
   return {
-    projectKey, theme, detailWidth, notifyAuto, notifyWaiting, showOutline, pluginDir, promptLanguage, confirm, filter, collapsed, hideClosedBranches, panelHidden, sheetOpen,
+    projectKey, theme, detailWidth, notifyAuto, notifyWaiting, showOutline, pluginDir, promptLanguage, confirm, filter, collapsed, panelHidden, sheetOpen,
     toggleCollapsed, expand, patchFilter, setConfirm, cycleTheme,
     resetFilter: () => setFilter(EMPTY_FILTER),
   };

@@ -11,8 +11,8 @@ This directory holds the shell: bootstrap, routes, root component, i18n and smal
 - [stores/](./stores/EGM.md) - Pinia stores: `map` (snapshot and derived data), `ui`, `dialog`, `taskSelection`,
   `toasts`.
 - `components/`, `views/` - UI built on the stores, composables and api (no contract file). Views are the route
-  targets in `router.ts`; `App.vue` hosts `AppHeader`, `DetailPanel`, `BottomNav`, `ToastHost`,
-  `ConfirmChangeDialog`.
+  targets in `router.ts`; `App.vue` hosts `AppSidebar`, `AppRail`, `AppHeader`, `DetailPanel` (mobile sheet),
+  `BottomNav`, `ToastHost`, `ConfirmChangeDialog`; `SessionLayout.vue` hosts the desktop `DetailPanel`.
 - `styles/` - CSS tokens and base styles, imported once in `main.ts`.
 
 ## Interface
@@ -24,8 +24,16 @@ This directory holds the shell: bootstrap, routes, root component, i18n and smal
   `SessionLayout.vue`, empty child redirects to `tree`) with children `tree|board|focus|history` at
   `<view>/:taskId?`; any other path redirects to `/`.
 - `router.ts:SESSION_VIEWS`, `router.ts:SessionView` - the four session view names.
-- `App.vue` - root layout: blocked screen (`auth`/`offline`), reconnecting banner, `RouterView`, resizable detail
-  panel, mobile bottom nav, toasts, confirm dialog.
+- `App.vue` - root layout (an app shell: the window does not scroll on desktop, the sidebar, view and panel do):
+  sidebar of projects and sessions with the theme and settings pinned at its foot (docked on desktop; folded with
+  `[` or its button to `AppRail`, a narrow rail with a show button and the settings, its column sliding between the
+  two widths, remembered as `sidebarHidden`; a drawer opened from `AppHeader` on mobile). There is no top bar on
+  desktop: `AppHeader` shows only on mobile and on the blocked screen. Also the blocked screen (`auth`/`offline`),
+  reconnecting banner, `RouterView`, the mobile task sheet, mobile bottom nav, toasts, confirm dialog.
+- `views/SessionLayout.vue` - a session's header (`SessionStrip`: name, start date, progress, Resume / Continue /
+  Archive / Add task) and toolbar (filters, then the views on the right) stay in place over the scrolling view. On
+  desktop the task panel slides in over the view's right side, under the toolbar, without narrowing the view; its
+  left edge resizes it (`useResizable`, `ui.detailWidth`).
 - `i18n/index.ts:i18n` (Composition API, `legacy: false`), `i18n/index.ts:LOCALES` (`['en-GB']`),
   `i18n/index.ts:Locale`; datetime formats `time`, `date`, `day`, `dateTime`. Messages: `i18n/en-GB.ts:enGB`, typed by
   `i18n/en-GB.ts:MessageSchema`.
@@ -64,12 +72,14 @@ This directory holds the shell: bootstrap, routes, root component, i18n and smal
 - Path params identify things (project, session, view, task); the query holds only filtering and paging
   (`router.ts` routes comment). Session params are unique id prefixes (`stores/map.ts:sessionParam`).
 - The details panel is shown only in a session view with an existing task selected, not while blocked, and on desktop
-  only when not hidden (`App.vue:showPanel`).
+  only when not hidden (`App.vue:showPanel` for the mobile sheet and Esc, `SessionLayout.vue:panel` for the desktop
+  panel).
 - When signed out (`map.connection === 'auth'`) or the first load failed, the map is replaced by the sign-in / offline
   screen instead of showing stale data (`App.vue:blocked`).
-- Esc closes the innermost layer: the confirm dialog, then the mobile sheet, then the desktop task panel; the panel
-  stays when the key came from a field or a `[role="dialog"]`, `[role="menu"]` or `.dd-pop` is open
-  (`App.vue:onKey`, `handledInPlace`).
+- The sidebar, like the map, is not shown while blocked (`App.vue:showSidebar`).
+- Esc closes the innermost layer: the confirm dialog, then the mobile navigation drawer (not while a dialog opened from
+  it, the settings, is open: that closes itself and the drawer), then the mobile sheet, then the desktop task panel; the panel stays when the key came from a field or a `[role="dialog"]`, `[role="menu"]` or
+  `.dd-pop` is open (`App.vue:onKey`, `handledInPlace`).
 - Task markdown is untrusted: `renderMarkdown` sanitizes with DOMPurify, forbids `img`, `picture`, `video`, `audio`,
   `source`, `style` (the UI makes no requests outside the daemon, see [docs/security.md](../../../docs/security.md)),
   and forces `target="_blank" rel="noopener noreferrer"` on links (`ui/markdown.ts`).

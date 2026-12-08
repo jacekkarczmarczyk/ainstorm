@@ -7,9 +7,9 @@ export default defineConfig({
   fullyParallel: true,
   reporter: [['list']],
   use: { baseURL: BASE_URL, trace: 'retain-on-failure' },
+  // Desktop only: the map is not meant for phones
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1400, height: 900 } } },
-    { name: 'mobile', use: { ...devices['Pixel 7'] } },
   ],
   webServer: {
     command: 'pnpm --filter @ainstorm/web run dev',

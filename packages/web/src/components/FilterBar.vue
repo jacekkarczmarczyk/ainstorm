@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FACETS, isFilterActive, TASK_STATUSES, TASK_TYPES, type Facet } from '@ainstorm/core';
+import { FACETS, isFilterActive, TASK_STATUSES, TASK_TYPES, taskMatches, type Facet } from '@ainstorm/core';
 import { FilterX, Search } from '@lucide/vue';
 import { computed } from 'vue';
 import { useScopedIndex } from '../composables/useScopedIndex.ts';
@@ -16,6 +16,12 @@ const index = useScopedIndex();
 const scoped = computed(() => [...index.value.byId.values()]);
 const areas = computed(() => [...new Set(scoped.value.flatMap(t => map.facets.valuesOf(t, 'area')))]);
 const values = (facet: Facet): readonly string[] => (facet === 'type' ? TASK_TYPES : facet === 'status' ? TASK_STATUSES : areas.value);
+// The owner switch counts what each half would show: the other filters apply, the owner does not
+const ownerCounts = computed(() => {
+  const filter = { ...ui.filter, owner: null };
+  const shown = scoped.value.filter(t => taskMatches(t, filter, map.facets));
+  return { me: shown.filter(t => t.owner === 'me').length, claude: shown.filter(t => t.owner === 'claude').length };
+});
 </script>
 
 <template>
@@ -32,7 +38,7 @@ const values = (facet: Facet): readonly string[] => (facet === 'type' ? TASK_TYP
       v-for="facet in FACETS" :key="facet" :facet="facet" :rules="ui.filter[facet]" :tasks="scoped" :values="values(facet)"
       @change="rules => ui.patchFilter({ [facet]: rules })"
     />
-    <OwnerSwitch :owner="ui.filter.owner" @change="owner => ui.patchFilter({ owner })" />
+    <OwnerSwitch :owner="ui.filter.owner" :counts="ownerCounts" @change="owner => ui.patchFilter({ owner })" />
     <button v-if="isFilterActive(ui.filter)" type="button" class="clear" :title="$t('filter.clearAll')" :aria-label="$t('filter.clearAll')" @click="ui.resetFilter()">
       <FilterX :size="16" aria-hidden="true" />
     </button>

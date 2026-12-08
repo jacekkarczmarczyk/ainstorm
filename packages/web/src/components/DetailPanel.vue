@@ -45,11 +45,13 @@ function sheetEnd() {
 /* The panel does not scroll itself: the task inside keeps its header and action bar in place and scrolls its content.
    The padding variables are the panel's edges, used by those three parts. */
 .detail {
-  --pad-t: 16px; --pad-x: 18px; --pad-b: 16px;
+  --pad-t: 16px; --pad-x: 20px; --pad-b: 14px;
   min-height: 0; min-width: 0; overflow: hidden; display: flex; flex-direction: column;
-  background: var(--panel); border: 1px solid var(--line); border-radius: var(--r);
+  background: var(--panel);
 }
+/* Docked on desktop: flush with the window's right edge and the header, its left edge is the resize handle */
 .sheet {
+  border: 1px solid var(--line);
   --pad-t: 4px; --pad-x: max(18px, env(safe-area-inset-left, 0px)); --pad-b: calc(20px + env(safe-area-inset-bottom, 0px));
   position: fixed; z-index: 25; left: 0; right: 0; bottom: 0; max-height: 88vh; border-radius: 14px 14px 0 0; border-bottom: 0;
   transition: transform .25s ease; box-shadow: 0 -8px 30px rgb(0 0 0 / .25);

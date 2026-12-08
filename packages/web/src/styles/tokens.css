@@ -12,6 +12,9 @@
   --f-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
   --r: 6px;
+  /* App shell: the sidebar and its rows (--chrome), the height of the header and view toolbars, the sidebar width */
+  --chrome: #e9edf3; --chrome-hover: color-mix(in srgb, var(--ink) 6%, transparent); --chrome-active: color-mix(in srgb, var(--accent) 14%, var(--panel));
+  --bar-h: 48px; --sidebar-w: 240px; --rail-w: 52px;
   --fs-xs: 12px; --fs-s: 13px; --fs-m: 14px; --fs-base: 15px; --fs-l: 17px; --fs-xl: 19px; --fs-xxl: 24px;
   color-scheme: light;
 }
@@ -23,6 +26,7 @@
     --you: #f27bb0; --you-soft: #3a1c2b; --on-strong: #10131a;
     --claude: #a990ff; --claude-soft: #251d3f;
     --chip-s: 60%; --chip-l: 72%;
+    --chrome: #0b0e14; --chrome-active: color-mix(in srgb, var(--accent) 18%, var(--chrome));
     color-scheme: dark;
   }
 }
@@ -33,5 +37,6 @@
   --you: #f27bb0; --you-soft: #3a1c2b; --on-strong: #10131a;
   --claude: #a990ff; --claude-soft: #251d3f;
   --chip-s: 60%; --chip-l: 72%;
+  --chrome: #0b0e14; --chrome-active: color-mix(in srgb, var(--accent) 18%, var(--chrome));
   color-scheme: dark;
 }

@@ -8,8 +8,13 @@ import AppModal from './AppModal.vue';
 import BackupSettings from './BackupSettings.vue';
 
 // The gear opens the settings dialog: a side menu of sections, only the chosen one shown, so the dialog keeps its size
+const emit = defineEmits<{ closed: [] }>();
 const ui = useUiStore();
 const open = ref(false);
+function close() {
+  open.value = false;
+  emit('closed');
+}
 const notifyDenied = ref(false);
 
 const SECTIONS = [
@@ -40,7 +45,7 @@ async function toggleNotifications(e: Event) {
   <button type="button" class="btn ghost" :aria-label="$t('settings.open')" :title="$t('settings.title')" @click="open = true">
     <Settings :size="18" aria-hidden="true" />
   </button>
-  <AppModal v-if="open" :title="$t('settings.title')" :width="720" @close="open = false">
+  <AppModal v-if="open" :title="$t('settings.title')" :width="720" @close="close">
     <div class="layout">
       <nav class="menu" :aria-label="$t('settings.sections')">
         <button
@@ -86,7 +91,7 @@ async function toggleNotifications(e: Event) {
       </section>
     </div>
     <template #footer>
-      <div class="actions"><button type="button" class="btn primary-action" @click="open = false">{{ $t('settings.close') }}</button></div>
+      <div class="actions"><button type="button" class="btn primary-action" @click="close">{{ $t('settings.close') }}</button></div>
     </template>
   </AppModal>
 </template>

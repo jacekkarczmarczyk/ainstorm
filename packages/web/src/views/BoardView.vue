@@ -27,7 +27,6 @@ const columns = computed(() => TASK_STATUSES.map(status => ({ status, tasks: vis
 /** Jump to the task in the tree: expand its ancestors and clear filters that would hide it. */
 function showInTree(task: Task) {
   ui.expand(pathTo(scoped.value, task.id).slice(0, -1).map(a => a.id));
-  if (ui.hideClosedBranches) ui.hideClosedBranches = false;
   if (!taskMatches(task, ui.filter, map.facets)) {
     ui.resetFilter();
     toasts.show(t('toast.filtersCleared', { id: task.id }), [], 4000);
@@ -88,6 +87,14 @@ h3 .frac { margin-left: auto; }
 .meta .dep { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .meta .dep svg { vertical-align: -2px; }
 .tree-link { margin-left: auto; display: inline-flex; gap: 4px; align-items: center; text-decoration: none; }
+/* On desktop the board takes the height of the window: each column scrolls on its own, the board sideways */
+@media (min-width: 761px) {
+  .board { flex: 1 1 0; min-height: 260px; }
+  .columns { height: 100%; align-items: stretch; }
+  .column { min-height: 0; overflow-y: auto; }
+  .column > .card { flex: none; }
+  .column h3 { position: sticky; top: -10px; z-index: 1; margin: -10px -10px 0; padding: 10px 10px 4px; background: var(--sunk); }
+}
 @media (max-width: 760px) {
   .board { scroll-snap-type: x mandatory; }
   .columns { grid-template-columns: repeat(6, 82vw); }

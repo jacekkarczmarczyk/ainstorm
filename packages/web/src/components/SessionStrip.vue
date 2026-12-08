@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { resumeCommand, sessionStatusKey, type Session, type Task } from '@ainstorm/core';
-import { Archive, ArchiveRestore, Copy, Pause, Play } from '@lucide/vue';
-import { computed } from 'vue';
+import { Archive, ArchiveRestore, Copy, Forward, Pause, Play, Plus } from '@lucide/vue';
+import { computed, ref } from 'vue';
 import { useClipboard } from '../composables/useClipboard.ts';
 import { useFormat } from '../composables/useFormat.ts';
 import { useSelection } from '../composables/useSelection.ts';
 import { useTaskActions } from '../composables/useTaskActions.ts';
 import { useMapStore } from '../stores/map.ts';
 import { useUiStore } from '../stores/ui.ts';
+import AddTaskDialog from './AddTaskDialog.vue';
 import ProgressBar from './ProgressBar.vue';
 import RunIndicator from './RunIndicator.vue';
 import SessionQueue from './SessionQueue.vue';
@@ -39,27 +40,36 @@ const resume = computed(() => resumeCommand(s.value.id, map.project(s.value.proj
 const previous = computed(() => map.session(s.value.continuedFrom));
 const continuation = computed(() => map.snapshot.sessions.find(x => x.continuedFrom === s.value.id));
 const continueCommand = computed(() => `/ainstorm:continue ${s.value.id}`);
+// A new top-level task of this session, from any of its views
+const adding = ref(false);
 </script>
 
 <template>
   <section class="strip" :class="`ses-${statusKey}`">
-    <div class="line">
-      <span class="ses-dot"></span>
-      <span class="ses-status">{{ $t(`sessionStatus.${statusKey}`) }}</span>
-      <h1 :title="s.id">{{ s.title }}</h1>
-      <span class="dates">{{ $t('sessions.started', { when: when(s.startedAt) }) }} · {{ $t('sessions.updated', { when: when(summary?.lastActivityAt ?? s.startedAt) }) }}</span>
-    </div>
-    <div class="line">
-      <span class="label">{{ $t('sessions.tasks') }}</span>
-      <ProgressBar :ratio="summary?.ratio ?? 0" class="bar" />
-      <span class="frac">{{ $t('sessions.closed', { closed: summary?.closed ?? 0, total: summary?.total ?? 0 }) }}</span>
-      <span v-if="summary?.forUser" class="badge-you">{{ $t('sessions.forYou', { n: summary.forUser }) }}</span>
+    <div class="line head">
+      <!-- The name, and under it in small print when it started and how far its tasks are -->
+      <div class="name">
+        <h1 :title="s.id">{{ s.title }}</h1>
+        <div class="meta">
+          <span class="dates">{{ $t('sessions.started', { when: when(s.startedAt) }) }}</span>
+          <span class="progress" :title="$t('sessions.tasks')">
+            <ProgressBar :ratio="summary?.ratio ?? 0" class="bar" />
+            <span class="frac">{{ $t('sessions.closed', { closed: summary?.closed ?? 0, total: summary?.total ?? 0 }) }}</span>
+          </span>
+        </div>
+      </div>
       <span class="spacer"></span>
-      <button type="button" class="btn sm" :title="resume" @click="copy(resume)"><Copy :size="13" aria-hidden="true" /> {{ $t('session.copyResume') }}</button>
-      <button v-if="!continuation" type="button" class="btn sm" :title="$t('session.copyContinueHelp')" @click="copy(continueCommand)"><Copy :size="13" aria-hidden="true" /> {{ $t('session.copyContinue') }}</button>
-      <button v-if="!s.archivedAt && s.status !== 'active'" type="button" class="btn sm" @click="actions.setSessionArchived(s, true)"><Archive :size="13" aria-hidden="true" /> {{ $t('sessions.archive') }}</button>
-      <button v-if="s.archivedAt && !continuation" type="button" class="btn sm" @click="actions.setSessionArchived(s, false)"><ArchiveRestore :size="13" aria-hidden="true" /> {{ $t('sessions.restore') }}</button>
+      <!-- Next to the session's name. In a narrow strip the buttons show only their icons; the label stays as their name -->
+      <span class="actions">
+        <!-- Short labels; the full ones are the buttons' names -->
+        <button type="button" class="btn sm" :aria-label="$t('session.copyResume')" :title="resume" @click="copy(resume)"><Copy :size="13" aria-hidden="true" /> <span class="btn-label">{{ $t('session.resumeShort') }}</span></button>
+        <button v-if="!continuation" type="button" class="btn sm" :aria-label="$t('session.copyContinue')" :title="$t('session.copyContinueHelp')" @click="copy(continueCommand)"><Forward :size="13" aria-hidden="true" /> <span class="btn-label">{{ $t('session.continueShort') }}</span></button>
+        <button v-if="!s.archivedAt && s.status !== 'active'" type="button" class="btn sm" :aria-label="$t('sessions.archive')" :title="$t('sessions.archive')" @click="actions.setSessionArchived(s, true)"><Archive :size="13" aria-hidden="true" /> <span class="btn-label">{{ $t('session.archiveShort') }}</span></button>
+        <button v-if="s.archivedAt && !continuation" type="button" class="btn sm" :title="$t('sessions.restore')" @click="actions.setSessionArchived(s, false)"><ArchiveRestore :size="13" aria-hidden="true" /> <span class="btn-label">{{ $t('sessions.restore') }}</span></button>
+        <button type="button" class="btn sm primary" :aria-label="$t('tree.addTask')" @click="adding = true"><Plus :size="14" aria-hidden="true" /> <span class="btn-label">{{ $t('tree.addTask') }}</span></button>
+      </span>
     </div>
+    <AddTaskDialog v-if="adding" :project-key="s.projectKey" :session="s" :parent="null" @close="adding = false" />
     <div v-if="previous || continuation" class="line chain">
       <span v-if="previous">{{ $t('session.continues') }} <button type="button" class="link" @click="openSession(previous.id)">{{ previous.title }}</button></span>
       <span v-if="continuation">{{ $t('session.continuedIn') }} <button type="button" class="link" @click="openSession(continuation.id)">{{ continuation.title }}</button></span>
@@ -83,12 +93,24 @@ const continueCommand = computed(() => `/ainstorm:continue ${s.value.id}`);
 </template>
 
 <style scoped>
-.strip { display: grid; gap: 8px; padding-block: 12px 4px; }
+/* The layout around it sets its padding: it is the fixed header of the session's views */
+.strip { display: grid; gap: 8px; align-content: start; container: strip / inline-size; }
+.actions { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+@media (min-width: 761px) {
+  @container strip (max-width: 860px) {
+    /* Icon only: square buttons */
+    .actions .btn { position: relative; width: 28px; height: 28px; padding: 0; display: inline-grid; place-items: center; }
+    .btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
+}
 .line { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
-.ses-dot { width: 10px; height: 10px; }
+.name { display: grid; gap: 2px; min-width: 0; }
 h1 { margin: 0; font-size: var(--fs-xl); line-height: 1.25; }
-.dates, .chain { font-size: var(--fs-s); color: var(--muted); }
-.bar { width: 200px; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-size: var(--fs-xs); color: var(--muted); }
+.chain { font-size: var(--fs-s); color: var(--muted); }
+/* A small progress bar next to the start date */
+.progress { display: inline-flex; align-items: center; gap: 6px; }
+.bar { width: 80px; height: 4px; }
 .spacer { flex: 1; }
 .running-box { display: grid; gap: 4px; background: color-mix(in srgb, var(--s-in_progress) 8%, transparent); border-radius: 6px; padding: 6px 10px; }
 .running-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

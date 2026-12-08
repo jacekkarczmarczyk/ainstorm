@@ -43,7 +43,7 @@ const { session } = useSelection();
 <template>
   <li
     :id="`row-${task.id}`" class="row"
-    :class="{ selected, picked: picked.has(task.id), root: row.depth === 0, filtering, context: row.contextOnly, mine: task.owner === 'me', running: runningHere }"
+    :class="{ selected, picked: picked.has(task.id), root: row.depth === 0, filtering, context: row.contextOnly, running: runningHere }"
     :style="{ '--depth': row.depth }" @click="emit('select', task.id)"
   >
     <button
@@ -102,7 +102,6 @@ const { session } = useSelection();
 .row.root { padding-block: 9px; }
 .row.root:not(.filtering) :deep(.title) { font-weight: 600; }
 .row.context { opacity: .5; }
-.row.mine { box-shadow: inset 3px 0 0 var(--you); }
 .row.running { box-shadow: inset 3px 0 0 var(--s-in_progress); }
 .caret { width: 20px; height: 20px; border: 0; background: none; padding: 0; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
 .box { margin: 0; accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
@@ -120,5 +119,12 @@ const { session } = useSelection();
   .meta { grid-column: 3; justify-content: flex-start; }
   .run-slot { grid-column: 4; grid-row: 1; }
   .btn-run { opacity: 1; color: var(--s-in_progress); }
+}
+/* A narrow tree on a wide screen (sidebar and details panel open): badges go under the title, as on phones */
+@container rows (max-width: 820px) {
+  .row { grid-template-columns: 20px 16px minmax(0, 1fr) 26px; row-gap: 4px; }
+  .name { grid-column: 3; }
+  .meta { grid-column: 3; justify-content: flex-start; }
+  .run-slot { grid-column: 4; grid-row: 1; }
 }
 </style>
