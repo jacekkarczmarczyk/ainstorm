@@ -84,7 +84,8 @@ const promptLabel = (sessionTitle: string | null) => (sessionTitle ? t('dialog.p
       <label class="check" for="notify-auto"><input id="notify-auto" v-model="ui.notifyAuto" type="checkbox"> {{ $t('dialog.notify') }}</label>
       <p class="help">{{ ui.notifyAuto ? $t('dialog.notifyOn', { sessions: change.targets.map(s => s.title).join(', ') }) : $t('dialog.notifyOff') }}</p>
     </template>
-    <p v-else-if="!pasteOnly" class="help">{{ $t('dialog.noSession') }}</p>
+    <!-- Without any prompt (a move into an ended session) the description says who is told -->
+    <p v-else-if="!pasteOnly && change.prompts.length" class="help">{{ $t('dialog.noSession') }}</p>
 
     <div v-for="(prompt, i) in change.prompts" :key="i" class="prompt">
       <span class="label">{{ promptLabel(prompt.session?.title ?? null) }}</span>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {
-  canRun, isSessionOpen, listSessions, pathTo, projectAreas, sessionStatusKey, shortId, TASK_STATUSES, TASK_TYPES_BY_NAME,
+  canRun, listSessions, pathTo, projectAreas, sessionStatusKey, shortId, TASK_STATUSES, TASK_TYPES_BY_NAME,
   type Session, type Task, type TaskStatus, type TaskType,
 } from '@ainstorm/core';
 import { Play, TriangleAlert, X } from '@lucide/vue';
@@ -34,12 +34,12 @@ watch(() => props.session.id, () => picked.clear());
 
 const run = () => actions.runMany(tasks.value, props.session, () => picked.clear());
 // To session: a list like the header's session picker opens on the button, and picking a session goes straight to the
-// confirmation with the prompt. A new session (not in the map yet) comes first, then the open sessions of the project
-// but this one, by latest activity
+// confirmation with the prompt. A new session (not in the map yet) comes first, then the sessions of the project but
+// this one and the archived ones, by latest activity; an ended one sees the tasks when it is resumed
 const NEW_SESSION = 'new';
 const targets = computed(() => listSessions(map.summaries, map.index, {
   query: '', sort: 'lastActivity', includeArchived: false, projectKey: props.session.projectKey,
-}).map(s => s.session).filter(s => s.id !== props.session.id && isSessionOpen(s)));
+}).map(s => s.session).filter(s => s.id !== props.session.id));
 const targetItems = computed<PickerItem[]>(() => [
   { value: NEW_SESSION, label: t('bulk.transferNew'), hint: t('bulk.transferNewHint') },
   ...targets.value.map(s => ({

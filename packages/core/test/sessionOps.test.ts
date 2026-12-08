@@ -463,14 +463,24 @@ describe('moving tasks to another session', () => {
     expect(takeDeliveries(engine, S1).events.map(e => e.text)).toEqual([text('Session 22222222')]);
   });
 
-  it('refuses a move to the same session, of a task not in the source, or to a closed session', () => {
+  it('moves them to an ended session too, telling only the source: the ended one sees them when resumed', () => {
+    const { engine, op } = inSource();
+    op(S2, { op: 'start', cwd: place.cwd, source: 'startup', register: true });
+    op(S2, { op: 'end' });
+    engine.execute({ type: 'transferTasks', taskIds: ['PRJ-1'], fromSessionId: S1, toSessionId: S2, notify: true });
+    expect(engine.task('PRJ-1').sessionIds).toEqual([S2]);
+    expect(engine.state.events.at(-1)).toMatchObject({ type: 'session', text: text('Session 22222222'), delivery: { state: 'pending', sessionIds: [S1] } });
+    expect(takeDeliveries(engine, S1).events.map(e => e.text)).toEqual([text('Session 22222222')]);
+  });
+
+  it('refuses a move to the same session, of a task not in the source, or to an archived session', () => {
     const { engine, op } = inSource();
     op(S2, { op: 'start', cwd: place.cwd, source: 'startup', register: true });
     const move = (taskIds: string[], to: string) => () => engine.execute({ type: 'transferTasks', taskIds, fromSessionId: S1, toSessionId: to, notify: true });
     expect(move(['PRJ-1'], S1)).toThrow(/another session/);
     expect(move(['PP-1'], S2)).toThrow(/another project/);
-    op(S2, { op: 'end' });
-    expect(move(['PRJ-1'], S2)).toThrow(/not open/);
+    engine.execute({ type: 'archiveSession', sessionId: S2 });
+    expect(move(['PRJ-1'], S2)).toThrow(/archived/);
   });
 
   it('moves nothing until the prompt is pasted, then into the session it is pasted into, added to the map', () => {

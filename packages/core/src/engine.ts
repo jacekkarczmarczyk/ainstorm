@@ -375,7 +375,8 @@ export class MapEngine {
         const to = command.toSessionId === null ? null : this.session(command.toSessionId);
         if (to?.id === from.id) throw new EngineError('Pick another session than the one the tasks come from', 'invalid');
         if (to && to.projectKey !== from.projectKey) throw new EngineError(`Session „${to.title}” belongs to another project`, 'invalid');
-        if (to && !isSessionOpen(to)) throw new EngineError(`Session „${to.title}” is not open`, 'invalid');
+        // An ended session takes them too: it is not told, it sees them when resumed
+        if (to?.archivedAt) throw new EngineError(`Session „${to.title}” is archived`, 'invalid');
         const tasks = [...new Set(command.taskIds)].map(taskId => this.task(taskId));
         for (const t of tasks) {
           if (t.projectKey !== from.projectKey) throw new EngineError(`${t.id} belongs to another project`, 'invalid');

@@ -67,6 +67,8 @@ export function useTaskActions() {
 
   /** One prompt per open session working on the task; without one, a project-wide prompt (or a command that starts a session). */
   function preparePrompts(spec: ChangeSpec, changeId: number): PreparedPrompt[] {
+    // Told to no session (a move into an ended one): nothing to paste
+    if (spec.sessions?.length === 0) return [];
     const sessions = spec.sessions ?? (spec.session !== undefined
       ? (spec.session ? [spec.session] : [])
       : [...new Map((spec.tasks ?? [spec.task]).flatMap(targetsFor).map(s => [s.id, s])).values()]);
@@ -405,11 +407,15 @@ export function useTaskActions() {
         };
       }
       // One prompt, for the session that takes them over; the source learns it with its next hook (after the prompt is
-      // pasted, when it is copied)
+      // pasted, when it is copied). An ended session gets no prompt: it sees the tasks when resumed
+      const toOpen = isSessionOpen(to);
       return {
         ...base, title: t('bulk.transferTitle', { n: tasks.length, session: to.title }), confirmLabel: t('bulk.transferConfirm'),
-        description: isSessionOpen(from) ? t('bulk.transferSource', { session: from.title }) : '',
-        doneText: t('bulk.transferDone', { n: tasks.length, session: to.title }), sessions: [to],
+        description: [
+          toOpen ? '' : t('bulk.transferEnded', { session: to.title }),
+          isSessionOpen(from) ? t('bulk.transferSource', { session: from.title }) : '',
+        ].filter(Boolean).join(' '),
+        doneText: t('bulk.transferDone', { n: tasks.length, session: to.title }), sessions: toOpen ? [to] : [],
       };
     });
   }
