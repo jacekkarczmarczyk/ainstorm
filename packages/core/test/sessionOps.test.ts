@@ -297,9 +297,28 @@ describe('session operations', () => {
     expect(engine.task('PRJ-5').sessionIds).toEqual([S1, S2]);
     expect(engine.task('PRJ-4').sessionIds).toEqual([S1]);
     expect(sessionContext(engine.state, S2)).toContain('PRJ-3');
-    // The new session works; the old one cannot change the map
+    // The new session works; the old one cannot change the map and is sent to the new one
     op(S2, { op: 'updateTask', taskId: 'PRJ-3', status: 'done' });
-    expect(() => op(S1, { op: 'createTask', title: 'x' })).toThrow(/archived/);
+    expect(() => op(S1, { op: 'createTask', title: 'x' })).toThrow(/continued in ainstorm by session „Koszyk”/);
+  });
+
+  it('a continued session cannot be restored nor change the map, and is told where the work goes on', () => {
+    const { engine, op } = setup();
+    op(S1, { op: 'setTitle', title: 'Koszyk' });
+    op(S2, { op: 'continue', from: S1, confirm: true });
+    op(S2, { op: 'setTitle', title: 'Koszyk 2' });
+    op(S3, { op: 'continue', from: S2, confirm: true });
+    op(S3, { op: 'setTitle', title: 'Koszyk 3' });
+
+    // Both earlier sessions point to the end of the chain, not to the session that took over from them
+    expect(() => op(S1, { op: 'restore' })).toThrow(/continued .*„Koszyk 3” \(33333333\).*nor be restored/);
+    expect(() => op(S2, { op: 'restore' })).toThrow(/„Koszyk 3”/);
+    expect(engine.session(S1).archivedAt).toBe(NOW);
+    expect(() => op(S1, { op: 'createTask', title: 'x' })).toThrow(/continued .*„Koszyk 3”/);
+    expect(() => op(S1, { op: 'createTask', title: 'x' })).not.toThrow(/session_restore/);
+    const context = sessionContext(engine.state, S1);
+    expect(context).toContain('continued by session „Koszyk 3” (33333333)');
+    expect(context).not.toContain('session_restore');
   });
 
   it('keeps one line of work: a session is continued once, from another session of its project', () => {

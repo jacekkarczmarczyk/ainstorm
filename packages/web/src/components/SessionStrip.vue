@@ -58,7 +58,7 @@ const continueCommand = computed(() => `/ainstorm:continue ${s.value.id}`);
       <button type="button" class="btn sm" :title="resume" @click="copy(resume)"><Copy :size="13" aria-hidden="true" /> {{ $t('session.copyResume') }}</button>
       <button v-if="!continuation" type="button" class="btn sm" :title="$t('session.copyContinueHelp')" @click="copy(continueCommand)"><Copy :size="13" aria-hidden="true" /> {{ $t('session.copyContinue') }}</button>
       <button v-if="!s.archivedAt && s.status !== 'active'" type="button" class="btn sm" @click="actions.setSessionArchived(s, true)"><Archive :size="13" aria-hidden="true" /> {{ $t('sessions.archive') }}</button>
-      <button v-if="s.archivedAt" type="button" class="btn sm" @click="actions.setSessionArchived(s, false)"><ArchiveRestore :size="13" aria-hidden="true" /> {{ $t('sessions.restore') }}</button>
+      <button v-if="s.archivedAt && !continuation" type="button" class="btn sm" @click="actions.setSessionArchived(s, false)"><ArchiveRestore :size="13" aria-hidden="true" /> {{ $t('sessions.restore') }}</button>
     </div>
     <div v-if="previous || continuation" class="line chain">
       <span v-if="previous">{{ $t('session.continues') }} <button type="button" class="link" @click="openSession(previous.id)">{{ previous.title }}</button></span>

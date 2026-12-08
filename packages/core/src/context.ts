@@ -1,7 +1,9 @@
 import { isClosed, type MapEvent, type MapSnapshot, type Task } from './model.ts';
 import { quoteSafe } from './prompts.ts';
 import { projectAreas } from './sessionOps.ts';
+import { continuedIn } from './sessions.ts';
 import { needsUser, openQuestions } from './status.ts';
+import { shortId } from './text.ts';
 import { buildTaskIndex, pathTo } from './tree.ts';
 
 /**
@@ -20,7 +22,10 @@ export function sessionContext(state: MapSnapshot, sessionId: string): string | 
   const mine = [...index.byId.values()].filter(t => t.sessionIds.includes(sessionId));
   const body = [`Session ${sessionId} („${quoteSafe(session.title, 120)}”) in project ${session.projectKey} („${quoteSafe(project?.name ?? '', 100)}”).`];
   if (session.archivedAt) {
-    body.push('This session is archived: it cannot change the map. If the user asks for a change, tell them and offer to restore the session (session_restore).');
+    const next = continuedIn(state.sessions, sessionId);
+    body.push(next
+      ? `This session is continued by session „${quoteSafe(next.title, 120)}” (${shortId(next.id)}): it cannot change the map, nor be restored. If the user asks for a change, tell them to make it in that session.`
+      : 'This session is archived: it cannot change the map. If the user asks for a change, tell them and offer to restore the session (session_restore).');
   }
 
   const focus = project?.focusTaskId ? index.byId.get(project.focusTaskId) : undefined;

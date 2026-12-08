@@ -293,6 +293,22 @@ describe('MapEngine', () => {
     expect(engine.state.events.at(-1)).toMatchObject({ type: 'pause', delivery: { state: 'copied', sessionIds: [open.id] } });
   });
 
+  it('does not restore a continued session and names the end of its chain, even when that one is archived too', () => {
+    const first = makeSession({ archivedAt: T0 });
+    const second = makeSession({ archivedAt: T0, continuedFrom: first.id });
+    const last = makeSession({ continuedFrom: second.id });
+    const engine = new MapEngine({ projects: [makeProject()], tasks: [], sessions: [first, second, last], events: [] }, () => NOW);
+    expect(() => engine.execute({ type: 'restoreSession', sessionId: first.id })).toThrow(`„${first.title}” is continued in „${last.title}”`);
+    expect(() => engine.execute({ type: 'restoreSession', sessionId: second.id })).toThrow(EngineError);
+    expect(engine.session(first.id).archivedAt).toBe(T0);
+
+    // The end of the chain is archived and restored as usual; while archived, the others still point to it
+    engine.execute({ type: 'archiveSession', sessionId: last.id });
+    expect(() => engine.execute({ type: 'restoreSession', sessionId: first.id })).toThrow(`continued in „${last.title}”`);
+    engine.execute({ type: 'restoreSession', sessionId: last.id });
+    expect(engine.session(last.id).archivedAt).toBeNull();
+  });
+
   it('adds a task to a session and takes it out of one, telling only that session, and reverts it', () => {
     const { engine, open, ended } = setup();
     const added = engine.execute({ type: 'setTaskSession', taskId: 'PRJ-5', sessionId: open.id, on: true, notify: true });

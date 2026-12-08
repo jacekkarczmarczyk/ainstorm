@@ -6,8 +6,9 @@ import {
 import { splitCommit, withCommit } from './commitMessage.ts';
 import { issueNumber } from './github.ts';
 import { nextTaskId, projectAreas } from './sessionOps.ts';
-import { currentSessionId, isSessionOpen, pendingTransferText, targetSessions, transferTask, transferText } from './sessions.ts';
+import { continuedIn, currentSessionId, isSessionOpen, pendingTransferText, targetSessions, transferTask, transferText } from './sessions.ts';
 import { openQuestions } from './status.ts';
+import { shortId } from './text.ts';
 import { buildTaskIndex, descendants, wouldCreateParentCycle } from './tree.ts';
 
 /**
@@ -253,6 +254,9 @@ export class MapEngine {
       case 'archiveSession':
       case 'restoreSession': {
         const s = this.session(command.sessionId);
+        // One line of work: a continued session stays archived, the work goes on at the end of its chain
+        const next = command.type === 'restoreSession' ? continuedIn(this.state.sessions, s.id) : null;
+        if (next) throw new EngineError(`„${s.title}” is continued in „${next.title}” (${shortId(next.id)}): the work goes on there, so it cannot be restored`, 'invalid');
         return this.change(id, actor, [], [s.id], null, () => {
           s.archivedAt = command.type === 'archiveSession' ? this.now() : null;
         });

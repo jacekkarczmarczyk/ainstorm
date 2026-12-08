@@ -120,7 +120,9 @@ Layers, bottom up:
 - **Session continuation is a single chain**: a session is continued once and continues one session
   (`sessionOps.ts:applySessionOp` case `continue`); deliveries follow the chain (`sessions.ts:currentSessionId`,
   `engine.ts:MapEngine.sessionDelivery`). `continue` with `confirm` takes over the old session's open tasks (not
-  closed, not archived) and its running task, archives the old session, and resets it from waiting to `idle`.
+  closed, not archived) and its running task, archives the old session, and resets it from waiting to `idle`. A
+  continued session cannot be restored, from the UI (`restoreSession`) or by itself (`restore`); the refusal, the
+  archived-session refusal and its hook context name the end of the chain (`sessions.ts:continuedIn`).
 - **Where UI changes go**: to the open sessions linked to the task or any of its ancestors, through continuations
   (`sessions.ts:targetSessions`). The delivery is `pending` with `notify`, `copied` without it, and `none` with no
   open target (`engine.ts:MapEngine.delivery`). Pasting the prompt adds the pasting session and marks the change

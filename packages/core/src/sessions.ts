@@ -213,6 +213,12 @@ export function currentSessionId(sessions: readonly Pick<Session, 'id' | 'contin
   return id;
 }
 
+/** Where the work of a continued session goes on now (the end of its chain), or null when no session continues it. */
+export function continuedIn(sessions: readonly Session[], id: string): Session | null {
+  const end = currentSessionId(sessions, id);
+  return end === id ? null : sessions.find(s => s.id === end) ?? null;
+}
+
 /** The session a task opens in: its first one still in the lists (not archived), otherwise its first one. */
 export function taskSession(task: Pick<Task, 'sessionIds'>, sessions: readonly Session[]): Session | undefined {
   const own = task.sessionIds.map(id => sessions.find(s => s.id === id)).filter((s): s is Session => s !== undefined);

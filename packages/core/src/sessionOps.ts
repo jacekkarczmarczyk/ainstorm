@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { EngineError, type ChangeContext, type ChangeRecord, type MapEngine } from './engine.ts';
-import { isPendingTransfer, isSessionOpen, isTransfer, transferTask, transferText } from './sessions.ts';
+import { continuedIn, isPendingTransfer, isSessionOpen, isTransfer, transferTask, transferText } from './sessions.ts';
 import {
   Ask, isClosed, Owner, ProjectKey, TaskId, TaskStatus, TaskType,
   type EventType, type MapEvent, type MapSnapshot, type Project, type Session, type Task,
@@ -117,13 +117,19 @@ const SESSION_UNKNOWN = 'This session is not tracked in ainstorm. Use the ainsto
 // An archived session reads the map but changes nothing in it until the user restores it; hooks still track its state
 const SESSION_ARCHIVED = 'This session is archived in ainstorm, so it cannot change the map. Tell the user what you wanted to change, and ask whether to restore the session (session_restore) and go on.';
 const WHILE_ARCHIVED = new Set<SessionOp['op']>(['start', 'end', 'active', 'stop', 'waitPermission', 'claudeTitle', 'archive', 'restore']);
+/** A continued session cannot be restored: the work goes on at the end of its chain */
+const SESSION_CONTINUED = (next: Session) => `This session is continued in ainstorm by session „${next.title}” (${shortId(next.id)}), so it cannot change the map, `
+  + 'nor be restored: the work goes on there. Tell the user what you wanted to change and that they can do it in that session.';
 
 /** Apply one operation of a session. Throws EngineError for unknown ids, broken rules and stale versions. */
 export function applySessionOp(engine: MapEngine, sessionId: string, input: unknown, paths: PathOptions = {}): SessionOpResult {
   const op = SessionOp.parse(input);
   const state = engine.state;
   const findSession = () => state.sessions.find(s => s.id === sessionId);
-  if (!WHILE_ARCHIVED.has(op.op) && findSession()?.archivedAt) throw new EngineError(SESSION_ARCHIVED, 'invalid');
+  if (!WHILE_ARCHIVED.has(op.op) && findSession()?.archivedAt) {
+    const next = continuedIn(state.sessions, sessionId);
+    throw new EngineError(next ? SESSION_CONTINUED(next) : SESSION_ARCHIVED, 'invalid');
+  }
   const session = (): Session => {
     const s = findSession();
     if (!s) throw new EngineError(SESSION_UNKNOWN, 'not_found');
@@ -205,13 +211,16 @@ export function applySessionOp(engine: MapEngine, sessionId: string, input: unkn
         const open = state.tasks.filter(t => t.sessionIds.includes(s.id) && t.archivedAt === null && !isClosed(t.status)).map(t => t.id);
         return { archived: true, openTasks: open };
       });
-    case 'restore':
+    case 'restore': {
+      const next = continuedIn(state.sessions, sessionId);
+      if (next) throw new EngineError(SESSION_CONTINUED(next), 'invalid');
       return run('claude', ctx => {
         const s = session();
         s.archivedAt = null;
         ctx.session(s);
         return { archived: false };
       });
+    }
     case 'continue': {
       const matches = state.sessions.filter(s => s.id.startsWith(op.from));
       if (matches.length === 0) throw new EngineError(`No session ${op.from} in the map`, 'not_found');
