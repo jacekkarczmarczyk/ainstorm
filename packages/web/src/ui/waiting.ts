@@ -1,4 +1,13 @@
-import { openQuestions, type Session, type Task } from '@ainstorm/core';
+import { isClosed, openQuestions, type Session, type Task } from '@ainstorm/core';
+
+/**
+ * Decisions the user still has to make in a task: Claude's open questions, or (with none) their own decision task,
+ * which answering its questions decides. The same count on the tree rows and on the panel's Decisions tab.
+ */
+export function decisionsToMake(task: Task): number {
+  const open = openQuestions(task).length;
+  return open + (task.owner === 'me' && task.ask === 'decision' && !isClosed(task.status) && open === 0 ? 1 : 0);
+}
 
 /**
  * What a waiting session needs from the user: a decision, an action of theirs, approval of a prepared plan,

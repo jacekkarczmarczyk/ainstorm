@@ -1,6 +1,6 @@
 import type { Session, Task } from '@ainstorm/core';
 import { describe, expect, it } from 'vitest';
-import { describeWaiting, waitingKind } from './waiting.ts';
+import { decisionsToMake, describeWaiting, waitingKind } from './waiting.ts';
 
 const T0 = '2026-11-01T10:00:00.000Z';
 const base = { owner: 'me', ask: null, questions: [] } as unknown as Task;
@@ -21,6 +21,24 @@ describe('waitingKind', () => {
     expect(waitingKind({ ...claude, questions: [question()] })).toBe('decision');
     expect(waitingKind({ ...claude, questions: [question({ answer: { text: 'a', at: T0 } })] })).toBe('start');
     expect(waitingKind({ ...claude, questions: [question({ dismissed: { at: T0, reason: 'x' } as never })] })).toBe('start');
+  });
+});
+
+describe('decisionsToMake', () => {
+  const answered = question({ answer: { text: 'a', at: T0 } });
+
+  it('counts Claude\'s open questions, or one for the user\'s own decision without any', () => {
+    expect(decisionsToMake({ ...base, ask: 'decision', status: 'todo' } as Task)).toBe(1);
+    expect(decisionsToMake({ ...base, ask: 'decision', status: 'todo', questions: [question(), question()] } as Task)).toBe(2);
+    // Answering the questions of a decision task decides it: no extra one once they are answered
+    expect(decisionsToMake({ ...base, ask: 'decision', status: 'todo', questions: [answered] } as Task)).toBe(1);
+    expect(decisionsToMake({ ...base, owner: 'claude', status: 'in_progress', questions: [question(), answered] } as Task)).toBe(1);
+  });
+
+  it('is zero for a decided task, an action and a task of Claude\'s without questions', () => {
+    expect(decisionsToMake({ ...base, ask: 'decision', status: 'done' } as Task)).toBe(0);
+    expect(decisionsToMake({ ...base, ask: 'action', status: 'todo' } as Task)).toBe(0);
+    expect(decisionsToMake({ ...base, owner: 'claude', status: 'todo' } as Task)).toBe(0);
   });
 });
 

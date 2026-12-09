@@ -20,7 +20,7 @@ import { useTaskActions } from '../composables/useTaskActions.ts';
 import { useMapStore } from '../stores/map.ts';
 import { useUiStore } from '../stores/ui.ts';
 import { sessionBusy } from '../ui/run.ts';
-import { describeWaiting } from '../ui/waiting.ts';
+import { decisionsToMake, describeWaiting } from '../ui/waiting.ts';
 import ActionBox from './ActionBox.vue';
 import AddTaskDialog from './AddTaskDialog.vue';
 import AppModal from './AppModal.vue';
@@ -119,7 +119,7 @@ const approval = computed(() => t.value.sessionIds.map(id => map.session(id)).fi
 // On Overview: an action of yours or an approval; what you decide has its own tab
 const overviewWaits = computed(() => acting.value || approval.value !== undefined);
 // Decisions: what you settle (Claude's questions, or your own decision task without them), decided out of all
-const toDecide = computed(() => openQs.value.length + (deciding.value ? 1 : 0));
+const toDecide = computed(() => decisionsToMake(t.value));
 const ownDecided = computed(() => t.value.owner === 'me' && t.value.ask === 'decision' && isClosed(t.value.status) && t.value.questions.length === 0);
 const decided = computed(() => answeredQs.value.length + (ownDecided.value ? 1 : 0));
 const decisionsTotal = computed(() => toDecide.value + decided.value);
