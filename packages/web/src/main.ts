@@ -18,7 +18,7 @@ import App from './App.vue';
 import { i18n } from './i18n/index.ts';
 import { router } from './router.ts';
 
-// Served by the daemon: its HTTP API. Vite dev server and e2e tests: the fixture rebuilt from real sessions
+// Served by the daemon: its HTTP API. Vite dev server and e2e tests: the fixture of fictional demo data
 // (imported dynamically, so it never ends up in the production bundle).
 async function createApi(): Promise<MapApi> {
   if (import.meta.env.PROD) return createHttpApi();

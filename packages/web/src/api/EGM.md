@@ -6,7 +6,7 @@ The only boundary between the web UI and the map's data. `MapApi` is one interfa
 `createHttpApi` talks to the daemon (`packages/server/src/http.ts`) over same-origin HTTP plus an SSE stream, and
 `createFixtureApi` runs the same rules in memory over `MapEngine` from `@ainstorm/core` (dev server and the `e2e/`
 suite). The app picks one in `../main.ts:createApi` by `import.meta.env.PROD` and provides it through Vue
-`provide`/`inject`. `fixtureApi.ts` and the fixture (built from real sessions) are imported there only dynamically, so
+`provide`/`inject`. `fixtureApi.ts` and the fixture (fictional demo data) are imported there only dynamically, so
 they never reach the production bundle; never import them statically from production code. Besides that picker, the
 only place outside `api/` that depends on the HTTP implementation is `../stores/map.ts`, which imports
 `NotAuthenticatedError` to tell a signed-out UI from an offline daemon. Command and snapshot schemas live in core (`packages/core/src/engine.ts:UserCommand`,

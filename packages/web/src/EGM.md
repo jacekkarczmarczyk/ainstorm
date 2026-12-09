@@ -18,8 +18,9 @@ This directory holds the shell: bootstrap, routes, root component, i18n and smal
 ## Interface
 
 - `main.ts:createApi` - `createHttpApi()` when `import.meta.env.PROD`, otherwise `createFixtureApi` over
-  `fixtures/map.json` parsed with core `MapSnapshot.parse`; the app is created with `provide(MAP_API, api)`, Pinia,
-  `router`, `i18n`, mounted on `#app`.
+  `fixtures/map.json` parsed with core `MapSnapshot.parse`, whose dev tools it puts on `window.ainstorm`
+  (`ainstorm.run('PRJ-45')` / `ainstorm.stop(…)` in the browser console, see [api/](./api/EGM.md)); the app is created
+  with `provide(MAP_API, api)`, Pinia, `router`, `i18n`, mounted on `#app`.
 - `router.ts:router` (web history) and routes: `/` `home`, `/p/:projectKey` `project`, `/s/:sessionId` (layout
   `SessionLayout.vue`, empty child redirects to `tree`) with children `tree|board|focus|history` at
   `<view>/:taskId?`; any other path redirects to `/`.
@@ -41,6 +42,9 @@ This directory holds the shell: bootstrap, routes, root component, i18n and smal
   issues.
 - `ui/waiting.ts:describeWaiting(session, findTask)`, `ui/waiting.ts:waitingKind(task)`, types `WaitingKind`,
   `WaitingInfo`.
+- `ui/run.ts:sessionBusy(session, taskId)` - the session is active or paused on another task, so a Run sent to it waits
+  in its queue (▶+ instead of ▶ in `components/TaskRow.vue` and `components/TaskDetail.vue`, and the `runNext` prompt in
+  `useTaskActions`).
 - `ui/colors.ts:TYPE_HUE`, `ui/colors.ts:areaHue(name)` - chip hues.
 - `env.d.ts` - Vite client types and the `*.vue` module declaration.
 
@@ -53,7 +57,9 @@ This directory holds the shell: bootstrap, routes, root component, i18n and smal
   notify the session skip `perform()` and the confirm setting and are applied at once with an Undo toast:
   `setTaskSession` and `setCommitMessage(…, inDialog = true)`. A `copyNow` change is recorded only if the copy
   succeeds; a change applied without notify, with target sessions, is marked copied; an explicit empty `sessions`
-  list (a move into an ended session) builds no prompt.
+  list (a move into an ended session) builds no prompt. `requestSession('run', …)` to a session busy with another task
+  (`ui/run.ts:sessionBusy`) builds core's `runNext` prompt ("take it up after your current task", `session_queue`)
+  with the `dialog.runNextTitle` title; the command recorded is the same `requestSession` `run`.
 - `useSelection.ts:useSelection` - current session, task and view from the route path; `selectTask`, `openSession`.
 - `useScopedIndex.ts:useScopedIndex` - task index of the current session, the whole map outside sessions.
 - `useSessionFocus.ts:useSessionFocus` - project focus task as seen from the current session.
@@ -98,7 +104,8 @@ This directory holds the shell: bootstrap, routes, root component, i18n and smal
 - `composables/useWaitNotifications.ts` creates `Notification`s and navigates on click;
   `requestNotifications` asks for permission.
 - `composables/useStoredRef.ts` reads and writes `localStorage`; `composables/useClipboard.ts` writes the clipboard.
-- `main.ts` imports fonts and global CSS (`styles/tokens.css`, `styles/base.css`).
+- `main.ts` imports fonts and global CSS (`styles/tokens.css`, `styles/base.css`); outside production it sets the
+  global `window.ainstorm` (the fixture's dev tools).
 
 ## Verification
 
