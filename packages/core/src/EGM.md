@@ -54,7 +54,8 @@ Layers, bottom up:
 - `prompts.ts`: `buildPrompt`, `PromptKind`, `PromptTarget`, `formatHeader`, `parseHeader`/`PromptHeader`,
   `quoteSafe`, `resumeCommand`, `newSessionCommand`; re-exports `PROMPT_LANGUAGES`, `PROMPT_PHRASES`,
   `isPromptLanguage`, `PromptLanguage`.
-- `promptLanguages.ts`: `PromptPhrases` (one sentence set per language) and `PROMPT_PHRASES` for 15 languages.
+- `promptLanguages.ts`: `PromptPhrases` (one sentence set per language) and `PROMPT_PHRASES` for 15 languages, each
+  language in its own file `promptLanguages/<code>.ts` (e.g. `promptLanguages/pt-BR.ts` exports `ptBR`).
 - `context.ts`: `sessionContext`, `deliveriesText`.
 
 ## Invariants
@@ -143,7 +144,7 @@ Layers, bottom up:
   `sessionOps.ts:checkPrompt` relies on it to block a prompt pasted into the wrong session or project, twice, after
   undo, or for an unconfirmed change.
 - **Every phrase key is required in every language**: `promptLanguages.ts:PromptPhrases` is the type of each of the
-  15 language objects; a new key must be added to all of them. Keys do not map one to one onto `PromptKind` (some
+  15 language objects (`promptLanguages/*.ts`); a new key must be added to all of them. Keys do not map one to one onto `PromptKind` (some
   kinds use two keys, some share one; see `prompts.ts:buildPrompt`).
 - **Event texts are parsed back**: `history.ts:leftOpen` reads `"<from> → <to>"` and `decided: ` texts, and
   `context.ts:deliveriesText` reads `decided:` too; `sessions.ts:queuedRuns` reads `run`, `run i/n`, `queued i/n`.
