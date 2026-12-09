@@ -9,7 +9,7 @@ export const enGB = {
   status: { todo: 'To do', in_progress: 'In progress', blocked: 'Blocked', deferred: 'Deferred', done: 'Done', dropped: 'Dropped' },
   sessionStatus: { waiting: 'Waiting on you', active: 'Working', paused: 'Paused', idle: 'Idle', ended: 'Ended', archived: 'Archived' },
   ask: { action: 'action', decision: 'decision', proposal: 'proposal' },
-  owner: { me: 'You' },
+  owner: { me: 'You', action: { todo: 'Yours to do: mark it done when it is', done: 'Done', dropped: 'Dropped, not done' } },
   facet: { type: 'Type', status: 'Status', area: 'Area' },
   commitState: { squashed: 'squashed into', amended: 'amended as', rebased: 'rebased as', removed: 'removed from history' },
   event: {
@@ -45,9 +45,9 @@ export const enGB = {
   },
   tree: { addTask: 'Add task', empty: 'Nothing matches these filters.', expand: 'Expand {id}', collapse: 'Collapse {id}' },
   task: {
-    markDone: 'Mark {id} as done', select: 'Select {id}', changeStatus: 'Status of {id}', you: 'You · {ask}', waitsForLabel: 'waits for', focus: 'focus',
+    markDone: 'Mark {id} as done', select: 'Select {id}', changeStatus: 'Status of {id}', waitsForLabel: 'waits for', focus: 'focus',
     proposal: 'Claude · proposal', proposalHelp: 'Claude presents an opinion and options first; then it becomes your decision.',
-    run: 'Run {id} in a Claude session', queue: 'Queue {id}: the session takes it up after its current task', pause: 'Pause the session', question: 'Claude has a question for you',
+    run: 'Run {id} in a Claude session', queue: 'Queue {id}: the session takes it up after its current task', pause: 'Pause the session',
   },
   run: {
     self: 'Claude is working on this ({session})', inside: 'Claude is working inside: {task} ({session})',

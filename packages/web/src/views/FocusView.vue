@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { canRun, focusView, openQuestions, progress, taskSession } from '@ainstorm/core';
+import { canRun, focusView, progress, taskSession } from '@ainstorm/core';
 import { Crosshair, GitBranch, Play } from '@lucide/vue';
 import { computed } from 'vue';
 import DoneCheckbox from '../components/DoneCheckbox.vue';
@@ -91,7 +91,6 @@ const busy = (id: string) => { const mark = map.marks.get(id); return mark !== u
               <RunIndicator v-if="map.marks.get(t.id)" :mark="map.marks.get(t.id)!" />
               <button type="button" class="title plain" @click="selectTask(t.id)"><TaskName :task="t" /></button>
               <span v-if="scoped.children(t.id).length" class="frac">{{ progress(scoped, t.id).closed }}/{{ progress(scoped, t.id).total }}</span>
-              <span v-if="openQuestions(t).length" class="badge-question">? {{ openQuestions(t).length }}</span>
               <OwnerBadge :task="t" />
               <StatusPill :status="t.status" />
               <button v-if="canRun(t) && !busy(t.id)" type="button" class="btn-run" :aria-label="$t('task.run', { id: t.id })" :title="$t('task.run', { id: t.id })" @click="session && actions.requestSession('run', t, session)"><Play :size="12" /></button>
@@ -115,7 +114,6 @@ const busy = (id: string) => { const mark = map.marks.get(id); return mark !== u
           <ul class="mini">
             <li v-for="t in view.forUser" :key="t.id" @click="selectTask(t.id)">
               <TaskName :task="t" class="title" />
-              <span v-if="openQuestions(t).length" class="badge-question">? {{ openQuestions(t).length }}</span>
               <OwnerBadge :task="t" />
             </li>
           </ul>

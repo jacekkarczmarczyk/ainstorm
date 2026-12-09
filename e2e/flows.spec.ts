@@ -292,9 +292,9 @@ test('a subtask is added from the panel, and Undo takes it away', async ({ page 
   const form = page.getByRole('dialog', { name: 'Add a subtask under PRJ-45' });
   await form.getByLabel('Title').fill('Inventory: check stock levels');
   await form.getByRole('button', { name: 'Add', exact: true }).click();
-  await expect(row(page, 'PRJ-54')).toContainText('Inventory: check stock levels');
+  await expect(row(page, 'PRJ-56')).toContainText('Inventory: check stock levels');
   await toast(page).getByRole('button', { name: 'Undo' }).click();
-  await expect(row(page, 'PRJ-54')).toHaveCount(0);
+  await expect(row(page, 'PRJ-56')).toHaveCount(0);
 });
 
 test('"Add and run" adds a task and copies the prompt that starts it', async ({ page }) => {
@@ -304,8 +304,8 @@ test('"Add and run" adds a task and copies the prompt that starts it', async ({ 
   await page.getByRole('button', { name: 'Add and run' }).click();
   await expect(dialog(page).getByLabel('Notify session automatically')).toHaveCount(0);
   await dialog(page).getByRole('button', { name: 'Copy and record' }).click();
-  expect(await clipboardText(page)).toMatch(shopPrompt('In the ainstorm map I added PRJ-54 “New top task” to the top level. Start working on it'));
-  await expect(row(page, 'PRJ-54')).toBeVisible();
+  expect(await clipboardText(page)).toMatch(shopPrompt('In the ainstorm map I added PRJ-56 “New top task” to the top level. Start working on it'));
+  await expect(row(page, 'PRJ-56')).toBeVisible();
 });
 
 test('the Edit button changes title and criteria; the other actions are in its menu', async ({ page }) => {
@@ -621,8 +621,10 @@ test('the history has a type and area filter of its own, and whose tasks for the
   await owners.click();
   await expect(owners).toHaveAccessibleName('Your tasks');
   await expect(page).toHaveURL(/howner=me/);
-  await expect(page.locator('tbody .task')).toHaveCount(1);
-  await expect(page.locator('tbody .task')).toContainText('PRJ-4');
+  // PRJ-4, and PRJ-54: a decision of the user's, made
+  await expect(page.locator('tbody .task')).toHaveCount(2);
+  await expect(page.locator('tbody .task').filter({ hasText: 'PRJ-4' })).toHaveCount(1);
+  await expect(page.locator('tbody .task').filter({ hasText: 'PRJ-54' })).toHaveCount(1);
   await owners.click();
   await expect(owners).toHaveAccessibleName('Claude\'s tasks');
   await owners.click();

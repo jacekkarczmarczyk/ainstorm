@@ -20,7 +20,7 @@ import { useTaskActions } from '../composables/useTaskActions.ts';
 import { useMapStore } from '../stores/map.ts';
 import { useUiStore } from '../stores/ui.ts';
 import { sessionBusy } from '../ui/run.ts';
-import { decisionsToMake, describeWaiting } from '../ui/waiting.ts';
+import { decisionCounts, describeWaiting } from '../ui/waiting.ts';
 import ActionBox from './ActionBox.vue';
 import AddTaskDialog from './AddTaskDialog.vue';
 import AppModal from './AppModal.vue';
@@ -119,10 +119,10 @@ const approval = computed(() => t.value.sessionIds.map(id => map.session(id)).fi
 // On Overview: an action of yours or an approval; what you decide has its own tab
 const overviewWaits = computed(() => acting.value || approval.value !== undefined);
 // Decisions: what you settle (Claude's questions, or your own decision task without them), decided out of all
-const toDecide = computed(() => decisionsToMake(t.value));
-const ownDecided = computed(() => t.value.owner === 'me' && t.value.ask === 'decision' && isClosed(t.value.status) && t.value.questions.length === 0);
-const decided = computed(() => answeredQs.value.length + (ownDecided.value ? 1 : 0));
-const decisionsTotal = computed(() => toDecide.value + decided.value);
+const counts = computed(() => decisionCounts(t.value));
+const decided = computed(() => counts.value.decided);
+const decisionsTotal = computed(() => counts.value.total);
+const toDecide = computed(() => decisionsTotal.value - decided.value);
 const noDecisions = computed(() => decisionsTotal.value === 0 && t.value.decisions.length === 0);
 // Queued in a session's Run prompt: how many open tasks come first
 const queued = computed(() => map.queued.get(t.value.id));
@@ -191,7 +191,7 @@ async function openPlan() {
           <CopyText :value="t.id" class="id"><TaskIdLabel :id="t.id" /></CopyText>
           <TypeChip v-if="type" :type="type.value" :inherited="type.fromId !== null" />
           <StatusSelect :task="t" />
-          <OwnerBadge :task="t" />
+          <OwnerBadge :task="t" owner-only />
           <span v-if="isFocus" class="badge-focus focus-tag">
             <Crosshair :size="12" aria-hidden="true" /> {{ $t('detail.isFocus') }}
             <button type="button" class="unfocus" :title="$t('detail.clearFocus')" :aria-label="$t('detail.clearFocus')" @click="clearingFocus = true"><X :size="12" aria-hidden="true" /></button>

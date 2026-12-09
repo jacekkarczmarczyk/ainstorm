@@ -1,12 +1,17 @@
 import { isClosed, openQuestions, type Session, type Task } from '@ainstorm/core';
 
 /**
- * Decisions the user still has to make in a task: Claude's open questions, or (with none) their own decision task,
- * which answering its questions decides. The same count on the tree rows and on the panel's Decisions tab.
+ * What the user answers in a task, made of all of it: each of Claude's questions, and the user's own decision task
+ * when it has no questions (with questions, answering them decides it). Recorded decisions are not counted. The same
+ * count in the task badges (components/OwnerBadge.vue) and on the panel's Decisions tab.
  */
-export function decisionsToMake(task: Task): number {
-  const open = openQuestions(task).length;
-  return open + (task.owner === 'me' && task.ask === 'decision' && !isClosed(task.status) && open === 0 ? 1 : 0);
+export function decisionCounts(task: Task): { decided: number; total: number } {
+  const answered = task.questions.filter(q => q.answer ?? q.dismissed).length;
+  const own = task.owner === 'me' && task.ask === 'decision' && task.questions.length === 0;
+  return {
+    decided: answered + (own && isClosed(task.status) ? 1 : 0),
+    total: task.questions.length + (own ? 1 : 0),
+  };
 }
 
 /**

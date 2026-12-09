@@ -2644,6 +2644,112 @@
    "version": 1
   },
   {
+   "id": "PRJ-54",
+   "title": "Checkout: guest checkout",
+   "description": "Example task for the demo: checkout: guest checkout. Fictional content.",
+   "status": "done",
+   "type": "feat",
+   "owner": "me",
+   "ask": "decision",
+   "projectKey": "PRJ",
+   "areas": [
+    "payments"
+   ],
+   "parentId": "PRJ-53",
+   "fromId": null,
+   "deps": [],
+   "planPath": null,
+   "planRef": null,
+   "branch": null,
+   "issue": null,
+   "pr": null,
+   "deferReason": null,
+   "criteria": [],
+   "commits": [],
+   "sessionIds": [
+    "ed08d5d7-18da-4b7e-8239-87b2b703b793"
+   ],
+   "archivedAt": null,
+   "version": 1,
+   "decisions": [
+    {
+     "at": "2026-11-04T10:20:00.000Z",
+     "summary": "yes — without creating an account",
+     "detail": "without creating an account"
+    }
+   ],
+   "questions": [],
+   "createdAt": "2026-11-04T09:00:00.000Z",
+   "updatedAt": "2026-11-04T10:20:00.000Z"
+  },
+  {
+   "id": "PRJ-55",
+   "title": "Checkout: order confirmation email",
+   "description": "Example task for the demo: checkout: order confirmation email. Fictional content.",
+   "status": "in_progress",
+   "type": "feat",
+   "owner": "claude",
+   "ask": null,
+   "projectKey": "PRJ",
+   "areas": [
+    "payments"
+   ],
+   "parentId": "PRJ-53",
+   "fromId": null,
+   "deps": [],
+   "planPath": null,
+   "planRef": null,
+   "branch": null,
+   "issue": null,
+   "pr": null,
+   "deferReason": null,
+   "criteria": [],
+   "commits": [],
+   "sessionIds": [
+    "ed08d5d7-18da-4b7e-8239-87b2b703b793"
+   ],
+   "archivedAt": null,
+   "version": 1,
+   "decisions": [],
+   "questions": [
+    {
+     "id": "PRJ-55-q1",
+     "sessionId": "ed08d5d7-18da-4b7e-8239-87b2b703b793",
+     "text": "Should the email include the invoice as a PDF?",
+     "options": [
+      "Yes",
+      "No, a link to it"
+     ],
+     "multi": false,
+     "askedAt": "2026-11-04T11:00:00.000Z",
+     "answer": {
+      "text": "No, a link to it",
+      "at": "2026-11-04T11:12:00.000Z"
+     },
+     "dismissed": null
+    },
+    {
+     "id": "PRJ-55-q2",
+     "sessionId": "ed08d5d7-18da-4b7e-8239-87b2b703b793",
+     "text": "Which languages must the email support?",
+     "options": [
+      "Polish",
+      "English",
+      "German"
+     ],
+     "multi": true,
+     "askedAt": "2026-11-04T11:01:00.000Z",
+     "answer": {
+      "text": "Polish; English",
+      "at": "2026-11-04T11:13:00.000Z"
+     },
+     "dismissed": null
+    }
+   ],
+   "createdAt": "2026-11-04T10:50:00.000Z",
+   "updatedAt": "2026-11-04T11:13:00.000Z"
+  },
+  {
    "id": "PP-1",
    "projectKey": "PP",
    "title": "Notifications: input validation",
@@ -3765,6 +3871,937 @@
    "createdAt": "2026-11-05T05:41:00.000Z",
    "updatedAt": "2026-11-05T05:41:00.000Z",
    "version": 1
+  },
+  {
+   "id": "PP-71",
+   "projectKey": "PP",
+   "title": "Badges: every combination",
+   "description": "Example task for the demo: badges: every combination. Fictional content.",
+   "status": "in_progress",
+   "type": null,
+   "areas": [],
+   "owner": "claude",
+   "ask": null,
+   "parentId": null,
+   "fromId": null,
+   "deps": [],
+   "planPath": null,
+   "planRef": null,
+   "branch": null,
+   "issue": null,
+   "pr": null,
+   "deferReason": null,
+   "criteria": [],
+   "decisions": [],
+   "commits": [],
+   "sessionIds": [
+    "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00"
+   ],
+   "questions": [],
+   "archivedAt": null,
+   "createdAt": "2026-11-10T09:00:00.000Z",
+   "updatedAt": "2026-11-10T09:01:00.000Z",
+   "version": 1
+  },
+  {
+   "id": "PP-72",
+   "projectKey": "PP",
+   "title": "Yours, nothing asked",
+   "description": "Example task for the demo: yours, nothing asked. Fictional content.",
+   "status": "todo",
+   "type": null,
+   "areas": [],
+   "owner": "me",
+   "ask": null,
+   "parentId": "PP-71",
+   "fromId": null,
+   "deps": [],
+   "planPath": null,
+   "planRef": null,
+   "branch": null,
+   "issue": null,
+   "pr": null,
+   "deferReason": null,
+   "criteria": [],
+   "decisions": [],
+   "commits": [],
+   "sessionIds": [
+    "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00"
+   ],
+   "questions": [],
+   "archivedAt": null,
+   "createdAt": "2026-11-10T09:10:00.000Z",
+   "updatedAt": "2026-11-10T09:11:00.000Z",
+   "version": 1
+  },
+  {
+   "id": "PP-73",
+   "projectKey": "PP",
+   "title": "Yours, nothing asked, with a question waiting",
+   "description": "Example task for the demo: yours, nothing asked, with a question waiting. Fictional content.",
+   "status": "todo",
+   "type": null,
+   "areas": [],
+   "owner": "me",
+   "ask": null,
+   "parentId": "PP-71",
+   "fromId": null,
+   "deps": [],
+   "planPath": null,
+   "planRef": null,
+   "branch": null,
+   "issue": null,
+   "pr": null,
+   "deferReason": null,
+   "criteria": [],
+   "decisions": [],
+   "commits": [],
+   "sessionIds": [
+    "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00"
+   ],
+   "questions": [
+    {
+     "id": "PP-73-q1",
+     "sessionId": "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00",
+     "text": "Question 1: which option?",
+     "options": [
+      "Option A",
+      "Option B"
+     ],
+     "multi": false,
+     "askedAt": "2026-11-10T09:16:00.000Z",
+     "answer": null,
+     "dismissed": null
+    }
+   ],
+   "archivedAt": null,
+   "createdAt": "2026-11-10T09:15:00.000Z",
+   "updatedAt": "2026-11-10T09:16:00.000Z",
+   "version": 1
+  },
+  {
+   "id": "PP-74",
+   "projectKey": "PP",
+   "title": "Your action, to do",
+   "description": "Example task for the demo: your action, to do. Fictional content.",
+   "status": "todo",
+   "type": null,
+   "areas": [],
+   "owner": "me",
+   "ask": "action",
+   "parentId": "PP-71",
+   "fromId": null,
+   "deps": [],
+   "planPath": null,
+   "planRef": null,
+   "branch": null,
+   "issue": null,
+   "pr": null,
+   "deferReason": null,
+   "criteria": [],
+   "decisions": [],
+   "commits": [],
+   "sessionIds": [
+    "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00"
+   ],
+   "questions": [],
+   "archivedAt": null,
+   "createdAt": "2026-11-10T09:20:00.000Z",
+   "updatedAt": "2026-11-10T09:21:00.000Z",
+   "version": 1
+  },
+  {
+   "id": "PP-75",
+   "projectKey": "PP",
+   "title": "Your action, done",
+   "description": "Example task for the demo: your action, done. Fictional content.",
+   "status": "done",
+   "type": null,
+   "areas": [],
+   "owner": "me",
+   "ask": "action",
+   "parentId": "PP-71",
+   "fromId": null,
+   "deps": [],
+   "planPath": null,
+   "planRef": null,
+   "branch": null,
+   "issue": null,
+   "pr": null,
+   "deferReason": null,
+   "criteria": [],
+   "decisions": [],
+   "commits": [],
+   "sessionIds": [
+    "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00"
+   ],
+   "questions": [],
+   "archivedAt": null,
+   "createdAt": "2026-11-10T09:25:00.000Z",
+   "updatedAt": "2026-11-10T09:26:00.000Z",
+   "version": 1
+  },
+  {
+   "id": "PP-76",
+   "projectKey": "PP",
+   "title": "Your action, dropped",
+   "description": "Example task for the demo: your action, dropped. Fictional content.",
+   "status": "dropped",
+   "type": null,
+   "areas": [],
+   "owner": "me",
+   "ask": "action",
+   "parentId": "PP-71",
+   "fromId": null,
+   "deps": [],
+   "planPath": null,
+   "planRef": null,
+   "branch": null,
+   "issue": null,
+   "pr": null,
+   "deferReason": null,
+   "criteria": [],
+   "decisions": [],
+   "commits": [],
+   "sessionIds": [
+    "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00"
+   ],
+   "questions": [],
+   "archivedAt": null,
+   "createdAt": "2026-11-10T09:30:00.000Z",
+   "updatedAt": "2026-11-10T09:31:00.000Z",
+   "version": 1
+  },
+  {
+   "id": "PP-77",
+   "projectKey": "PP",
+   "title": "Your action with a question waiting",
+   "description": "Example task for the demo: your action with a question waiting. Fictional content.",
+   "status": "todo",
+   "type": null,
+   "areas": [],
+   "owner": "me",
+   "ask": "action",
+   "parentId": "PP-71",
+   "fromId": null,
+   "deps": [],
+   "planPath": null,
+   "planRef": null,
+   "branch": null,
+   "issue": null,
+   "pr": null,
+   "deferReason": null,
+   "criteria": [],
+   "decisions": [],
+   "commits": [],
+   "sessionIds": [
+    "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00"
+   ],
+   "questions": [
+    {
+     "id": "PP-77-q1",
+     "sessionId": "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00",
+     "text": "Question 1: which option?",
+     "options": [
+      "Option A",
+      "Option B"
+     ],
+     "multi": false,
+     "askedAt": "2026-11-10T09:36:00.000Z",
+     "answer": null,
+     "dismissed": null
+    }
+   ],
+   "archivedAt": null,
+   "createdAt": "2026-11-10T09:35:00.000Z",
+   "updatedAt": "2026-11-10T09:36:00.000Z",
+   "version": 1
+  },
+  {
+   "id": "PP-78",
+   "projectKey": "PP",
+   "title": "Your action with its question answered",
+   "description": "Example task for the demo: your action with its question answered. Fictional content.",
+   "status": "todo",
+   "type": null,
+   "areas": [],
+   "owner": "me",
+   "ask": "action",
+   "parentId": "PP-71",
+   "fromId": null,
+   "deps": [],
+   "planPath": null,
+   "planRef": null,
+   "branch": null,
+   "issue": null,
+   "pr": null,
+   "deferReason": null,
+   "criteria": [],
+   "decisions": [],
+   "commits": [],
+   "sessionIds": [
+    "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00"
+   ],
+   "questions": [
+    {
+     "id": "PP-78-q1",
+     "sessionId": "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00",
+     "text": "Question 1: which option?",
+     "options": [
+      "Option A",
+      "Option B"
+     ],
+     "multi": false,
+     "askedAt": "2026-11-10T09:41:00.000Z",
+     "answer": {
+      "text": "Option B",
+      "at": "2026-11-10T09:42:00.000Z"
+     },
+     "dismissed": null
+    }
+   ],
+   "archivedAt": null,
+   "createdAt": "2026-11-10T09:40:00.000Z",
+   "updatedAt": "2026-11-10T09:41:00.000Z",
+   "version": 1
+  },
+  {
+   "id": "PP-79",
+   "projectKey": "PP",
+   "title": "Your action, done, its question answered",
+   "description": "Example task for the demo: your action, done, its question answered. Fictional content.",
+   "status": "done",
+   "type": null,
+   "areas": [],
+   "owner": "me",
+   "ask": "action",
+   "parentId": "PP-71",
+   "fromId": null,
+   "deps": [],
+   "planPath": null,
+   "planRef": null,
+   "branch": null,
+   "issue": null,
+   "pr": null,
+   "deferReason": null,
+   "criteria": [],
+   "decisions": [],
+   "commits": [],
+   "sessionIds": [
+    "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00"
+   ],
+   "questions": [
+    {
+     "id": "PP-79-q1",
+     "sessionId": "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00",
+     "text": "Question 1: which option?",
+     "options": [
+      "Option A",
+      "Option B"
+     ],
+     "multi": false,
+     "askedAt": "2026-11-10T09:46:00.000Z",
+     "answer": {
+      "text": "Option B",
+      "at": "2026-11-10T09:47:00.000Z"
+     },
+     "dismissed": null
+    }
+   ],
+   "archivedAt": null,
+   "createdAt": "2026-11-10T09:45:00.000Z",
+   "updatedAt": "2026-11-10T09:46:00.000Z",
+   "version": 1
+  },
+  {
+   "id": "PP-80",
+   "projectKey": "PP",
+   "title": "Your decision without questions, waiting",
+   "description": "Example task for the demo: your decision without questions, waiting. Fictional content.",
+   "status": "todo",
+   "type": null,
+   "areas": [],
+   "owner": "me",
+   "ask": "decision",
+   "parentId": "PP-71",
+   "fromId": null,
+   "deps": [],
+   "planPath": null,
+   "planRef": null,
+   "branch": null,
+   "issue": null,
+   "pr": null,
+   "deferReason": null,
+   "criteria": [],
+   "decisions": [],
+   "commits": [],
+   "sessionIds": [
+    "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00"
+   ],
+   "questions": [],
+   "archivedAt": null,
+   "createdAt": "2026-11-10T09:50:00.000Z",
+   "updatedAt": "2026-11-10T09:51:00.000Z",
+   "version": 1
+  },
+  {
+   "id": "PP-81",
+   "projectKey": "PP",
+   "title": "Your decision without questions, decided yes",
+   "description": "Example task for the demo: your decision without questions, decided yes. Fictional content.",
+   "status": "done",
+   "type": null,
+   "areas": [],
+   "owner": "me",
+   "ask": "decision",
+   "parentId": "PP-71",
+   "fromId": null,
+   "deps": [],
+   "planPath": null,
+   "planRef": null,
+   "branch": null,
+   "issue": null,
+   "pr": null,
+   "deferReason": null,
+   "criteria": [],
+   "decisions": [
+    {
+     "at": "2026-11-10T09:58:00.000Z",
+     "summary": "yes",
+     "detail": ""
+    }
+   ],
+   "commits": [],
+   "sessionIds": [
+    "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00"
+   ],
+   "questions": [],
+   "archivedAt": null,
+   "createdAt": "2026-11-10T09:55:00.000Z",
+   "updatedAt": "2026-11-10T09:56:00.000Z",
+   "version": 1
+  },
+  {
+   "id": "PP-82",
+   "projectKey": "PP",
+   "title": "Your decision without questions, decided no",
+   "description": "Example task for the demo: your decision without questions, decided no. Fictional content.",
+   "status": "dropped",
+   "type": null,
+   "areas": [],
+   "owner": "me",
+   "ask": "decision",
+   "parentId": "PP-71",
+   "fromId": null,
+   "deps": [],
+   "planPath": null,
+   "planRef": null,
+   "branch": null,
+   "issue": null,
+   "pr": null,
+   "deferReason": null,
+   "criteria": [],
+   "decisions": [
+    {
+     "at": "2026-11-10T10:03:00.000Z",
+     "summary": "no",
+     "detail": ""
+    }
+   ],
+   "commits": [],
+   "sessionIds": [
+    "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00"
+   ],
+   "questions": [],
+   "archivedAt": null,
+   "createdAt": "2026-11-10T10:00:00.000Z",
+   "updatedAt": "2026-11-10T10:01:00.000Z",
+   "version": 1
+  },
+  {
+   "id": "PP-83",
+   "projectKey": "PP",
+   "title": "Your decision with questions, 1 of 2 answered",
+   "description": "Example task for the demo: your decision with questions, 1 of 2 answered. Fictional content.",
+   "status": "todo",
+   "type": null,
+   "areas": [],
+   "owner": "me",
+   "ask": "decision",
+   "parentId": "PP-71",
+   "fromId": null,
+   "deps": [],
+   "planPath": null,
+   "planRef": null,
+   "branch": null,
+   "issue": null,
+   "pr": null,
+   "deferReason": null,
+   "criteria": [],
+   "decisions": [],
+   "commits": [],
+   "sessionIds": [
+    "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00"
+   ],
+   "questions": [
+    {
+     "id": "PP-83-q1",
+     "sessionId": "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00",
+     "text": "Question 1: which option?",
+     "options": [
+      "Option A",
+      "Option B"
+     ],
+     "multi": false,
+     "askedAt": "2026-11-10T10:06:00.000Z",
+     "answer": {
+      "text": "Option B",
+      "at": "2026-11-10T10:07:00.000Z"
+     },
+     "dismissed": null
+    },
+    {
+     "id": "PP-83-q2",
+     "sessionId": "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00",
+     "text": "Question 2: which option?",
+     "options": [
+      "Option A",
+      "Option B"
+     ],
+     "multi": false,
+     "askedAt": "2026-11-10T10:06:00.000Z",
+     "answer": null,
+     "dismissed": null
+    }
+   ],
+   "archivedAt": null,
+   "createdAt": "2026-11-10T10:05:00.000Z",
+   "updatedAt": "2026-11-10T10:06:00.000Z",
+   "version": 1
+  },
+  {
+   "id": "PP-84",
+   "projectKey": "PP",
+   "title": "Your decision with questions, all answered",
+   "description": "Example task for the demo: your decision with questions, all answered. Fictional content.",
+   "status": "done",
+   "type": null,
+   "areas": [],
+   "owner": "me",
+   "ask": "decision",
+   "parentId": "PP-71",
+   "fromId": null,
+   "deps": [],
+   "planPath": null,
+   "planRef": null,
+   "branch": null,
+   "issue": null,
+   "pr": null,
+   "deferReason": null,
+   "criteria": [],
+   "decisions": [
+    {
+     "at": "2026-11-10T10:13:00.000Z",
+     "summary": "Option B",
+     "detail": ""
+    }
+   ],
+   "commits": [],
+   "sessionIds": [
+    "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00"
+   ],
+   "questions": [
+    {
+     "id": "PP-84-q1",
+     "sessionId": "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00",
+     "text": "Question 1: which option?",
+     "options": [
+      "Option A",
+      "Option B"
+     ],
+     "multi": false,
+     "askedAt": "2026-11-10T10:11:00.000Z",
+     "answer": {
+      "text": "Option B",
+      "at": "2026-11-10T10:12:00.000Z"
+     },
+     "dismissed": null
+    },
+    {
+     "id": "PP-84-q2",
+     "sessionId": "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00",
+     "text": "Question 2: which option?",
+     "options": [
+      "Option A",
+      "Option B"
+     ],
+     "multi": false,
+     "askedAt": "2026-11-10T10:11:00.000Z",
+     "answer": {
+      "text": "Option B",
+      "at": "2026-11-10T10:12:00.000Z"
+     },
+     "dismissed": null
+    }
+   ],
+   "archivedAt": null,
+   "createdAt": "2026-11-10T10:10:00.000Z",
+   "updatedAt": "2026-11-10T10:11:00.000Z",
+   "version": 1
+  },
+  {
+   "id": "PP-85",
+   "projectKey": "PP",
+   "title": "Claude's, nothing asked",
+   "description": "Example task for the demo: claude's, nothing asked. Fictional content.",
+   "status": "todo",
+   "type": null,
+   "areas": [],
+   "owner": "claude",
+   "ask": null,
+   "parentId": "PP-71",
+   "fromId": null,
+   "deps": [],
+   "planPath": null,
+   "planRef": null,
+   "branch": null,
+   "issue": null,
+   "pr": null,
+   "deferReason": null,
+   "criteria": [],
+   "decisions": [],
+   "commits": [],
+   "sessionIds": [
+    "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00"
+   ],
+   "questions": [],
+   "archivedAt": null,
+   "createdAt": "2026-11-10T10:15:00.000Z",
+   "updatedAt": "2026-11-10T10:16:00.000Z",
+   "version": 1
+  },
+  {
+   "id": "PP-86",
+   "projectKey": "PP",
+   "title": "Claude's, recorded decisions only",
+   "description": "Example task for the demo: claude's, recorded decisions only. Fictional content.",
+   "status": "in_progress",
+   "type": null,
+   "areas": [],
+   "owner": "claude",
+   "ask": null,
+   "parentId": "PP-71",
+   "fromId": null,
+   "deps": [],
+   "planPath": null,
+   "planRef": null,
+   "branch": null,
+   "issue": null,
+   "pr": null,
+   "deferReason": null,
+   "criteria": [],
+   "decisions": [
+    {
+     "at": "2026-11-10T10:23:00.000Z",
+     "summary": "Keep the old API",
+     "detail": ""
+    },
+    {
+     "at": "2026-11-10T10:23:00.000Z",
+     "summary": "Split the module",
+     "detail": ""
+    }
+   ],
+   "commits": [],
+   "sessionIds": [
+    "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00"
+   ],
+   "questions": [],
+   "archivedAt": null,
+   "createdAt": "2026-11-10T10:20:00.000Z",
+   "updatedAt": "2026-11-10T10:21:00.000Z",
+   "version": 1
+  },
+  {
+   "id": "PP-87",
+   "projectKey": "PP",
+   "title": "Claude's, 2 questions waiting",
+   "description": "Example task for the demo: claude's, 2 questions waiting. Fictional content.",
+   "status": "in_progress",
+   "type": null,
+   "areas": [],
+   "owner": "claude",
+   "ask": null,
+   "parentId": "PP-71",
+   "fromId": null,
+   "deps": [],
+   "planPath": null,
+   "planRef": null,
+   "branch": null,
+   "issue": null,
+   "pr": null,
+   "deferReason": null,
+   "criteria": [],
+   "decisions": [],
+   "commits": [],
+   "sessionIds": [
+    "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00"
+   ],
+   "questions": [
+    {
+     "id": "PP-87-q1",
+     "sessionId": "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00",
+     "text": "Question 1: which option?",
+     "options": [
+      "Option A",
+      "Option B"
+     ],
+     "multi": false,
+     "askedAt": "2026-11-10T10:26:00.000Z",
+     "answer": null,
+     "dismissed": null
+    },
+    {
+     "id": "PP-87-q2",
+     "sessionId": "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00",
+     "text": "Question 2: which option?",
+     "options": [
+      "Option A",
+      "Option B"
+     ],
+     "multi": false,
+     "askedAt": "2026-11-10T10:26:00.000Z",
+     "answer": null,
+     "dismissed": null
+    }
+   ],
+   "archivedAt": null,
+   "createdAt": "2026-11-10T10:25:00.000Z",
+   "updatedAt": "2026-11-10T10:26:00.000Z",
+   "version": 1
+  },
+  {
+   "id": "PP-88",
+   "projectKey": "PP",
+   "title": "Claude's, questions: answered, dismissed, waiting",
+   "description": "Example task for the demo: claude's, questions: answered, dismissed, waiting. Fictional content.",
+   "status": "in_progress",
+   "type": null,
+   "areas": [],
+   "owner": "claude",
+   "ask": null,
+   "parentId": "PP-71",
+   "fromId": null,
+   "deps": [],
+   "planPath": null,
+   "planRef": null,
+   "branch": null,
+   "issue": null,
+   "pr": null,
+   "deferReason": null,
+   "criteria": [],
+   "decisions": [],
+   "commits": [],
+   "sessionIds": [
+    "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00"
+   ],
+   "questions": [
+    {
+     "id": "PP-88-q1",
+     "sessionId": "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00",
+     "text": "Question 1: which option?",
+     "options": [
+      "Option A",
+      "Option B"
+     ],
+     "multi": false,
+     "askedAt": "2026-11-10T10:31:00.000Z",
+     "answer": {
+      "text": "Option B",
+      "at": "2026-11-10T10:32:00.000Z"
+     },
+     "dismissed": null
+    },
+    {
+     "id": "PP-88-q2",
+     "sessionId": "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00",
+     "text": "Question 2: which option?",
+     "options": [
+      "Option A",
+      "Option B"
+     ],
+     "multi": false,
+     "askedAt": "2026-11-10T10:31:00.000Z",
+     "answer": null,
+     "dismissed": {
+      "at": "2026-11-10T10:32:00.000Z",
+      "reason": "No longer relevant"
+     }
+    },
+    {
+     "id": "PP-88-q3",
+     "sessionId": "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00",
+     "text": "Question 3: which option?",
+     "options": [
+      "Option A",
+      "Option B"
+     ],
+     "multi": false,
+     "askedAt": "2026-11-10T10:31:00.000Z",
+     "answer": null,
+     "dismissed": null
+    }
+   ],
+   "archivedAt": null,
+   "createdAt": "2026-11-10T10:30:00.000Z",
+   "updatedAt": "2026-11-10T10:31:00.000Z",
+   "version": 1
+  },
+  {
+   "id": "PP-89",
+   "projectKey": "PP",
+   "title": "Claude's, all questions answered, with recorded decisions",
+   "description": "Example task for the demo: claude's, all questions answered, with recorded decisions. Fictional content.",
+   "status": "in_progress",
+   "type": null,
+   "areas": [],
+   "owner": "claude",
+   "ask": null,
+   "parentId": "PP-71",
+   "fromId": null,
+   "deps": [],
+   "planPath": null,
+   "planRef": null,
+   "branch": null,
+   "issue": null,
+   "pr": null,
+   "deferReason": null,
+   "criteria": [],
+   "decisions": [
+    {
+     "at": "2026-11-10T10:38:00.000Z",
+     "summary": "Use the new format",
+     "detail": ""
+    }
+   ],
+   "commits": [],
+   "sessionIds": [
+    "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00"
+   ],
+   "questions": [
+    {
+     "id": "PP-89-q1",
+     "sessionId": "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00",
+     "text": "Question 1: which option?",
+     "options": [
+      "Option A",
+      "Option B"
+     ],
+     "multi": false,
+     "askedAt": "2026-11-10T10:36:00.000Z",
+     "answer": {
+      "text": "Option B",
+      "at": "2026-11-10T10:37:00.000Z"
+     },
+     "dismissed": null
+    },
+    {
+     "id": "PP-89-q2",
+     "sessionId": "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00",
+     "text": "Question 2: which option?",
+     "options": [
+      "Option A",
+      "Option B"
+     ],
+     "multi": false,
+     "askedAt": "2026-11-10T10:36:00.000Z",
+     "answer": {
+      "text": "Option B",
+      "at": "2026-11-10T10:37:00.000Z"
+     },
+     "dismissed": null
+    }
+   ],
+   "archivedAt": null,
+   "createdAt": "2026-11-10T10:35:00.000Z",
+   "updatedAt": "2026-11-10T10:36:00.000Z",
+   "version": 1
+  },
+  {
+   "id": "PP-90",
+   "projectKey": "PP",
+   "title": "Claude's proposal",
+   "description": "Example task for the demo: claude's proposal. Fictional content.",
+   "status": "todo",
+   "type": null,
+   "areas": [],
+   "owner": "claude",
+   "ask": "proposal",
+   "parentId": "PP-71",
+   "fromId": null,
+   "deps": [],
+   "planPath": null,
+   "planRef": null,
+   "branch": null,
+   "issue": null,
+   "pr": null,
+   "deferReason": null,
+   "criteria": [],
+   "decisions": [],
+   "commits": [],
+   "sessionIds": [
+    "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00"
+   ],
+   "questions": [],
+   "archivedAt": null,
+   "createdAt": "2026-11-10T10:40:00.000Z",
+   "updatedAt": "2026-11-10T10:41:00.000Z",
+   "version": 1
+  },
+  {
+   "id": "PP-91",
+   "projectKey": "PP",
+   "title": "Claude's proposal with a question waiting",
+   "description": "Example task for the demo: claude's proposal with a question waiting. Fictional content.",
+   "status": "todo",
+   "type": null,
+   "areas": [],
+   "owner": "claude",
+   "ask": "proposal",
+   "parentId": "PP-71",
+   "fromId": null,
+   "deps": [],
+   "planPath": null,
+   "planRef": null,
+   "branch": null,
+   "issue": null,
+   "pr": null,
+   "deferReason": null,
+   "criteria": [],
+   "decisions": [],
+   "commits": [],
+   "sessionIds": [
+    "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00"
+   ],
+   "questions": [
+    {
+     "id": "PP-91-q1",
+     "sessionId": "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00",
+     "text": "Question 1: which option?",
+     "options": [
+      "Option A",
+      "Option B"
+     ],
+     "multi": false,
+     "askedAt": "2026-11-10T10:46:00.000Z",
+     "answer": null,
+     "dismissed": null
+    }
+   ],
+   "archivedAt": null,
+   "createdAt": "2026-11-10T10:45:00.000Z",
+   "updatedAt": "2026-11-10T10:46:00.000Z",
+   "version": 1
   }
  ],
  "sessions": [
@@ -3821,6 +4858,18 @@
     "taskId": "PP-55",
     "since": "2026-11-05T05:41:00.000Z"
    },
+   "note": null,
+   "compactions": 0
+  },
+  {
+   "id": "5e55b0d6-1c2e-4f3a-9b7d-2a6c8e4f1a00",
+   "projectKey": "PP",
+   "title": "Badge combinations",
+   "status": "idle",
+   "startedAt": "2026-11-10T09:00:00.000Z",
+   "archivedAt": null,
+   "runningTaskId": null,
+   "waiting": null,
    "note": null,
    "compactions": 0
   }

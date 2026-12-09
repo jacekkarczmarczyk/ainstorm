@@ -128,8 +128,7 @@ const toggleArchived = () => router.replace({ query: { ...route.query, archived:
             <li v-for="t in highlights(x.session.id).forUser.slice(0, HIGHLIGHTS)" :key="t.id">
               <button type="button" class="task-item item" @click.stop="openSession(x.session.id, 'tree', t.id)">
                 <TaskName :task="t" />
-                <OwnerBadge v-if="t.owner === 'me'" :task="t" />
-                <span v-else class="badge-question">?</span>
+                <OwnerBadge :task="t" />
               </button>
             </li>
           </ul>

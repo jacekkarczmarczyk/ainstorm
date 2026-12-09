@@ -1,6 +1,6 @@
 import type { Session, Task } from '@ainstorm/core';
 import { describe, expect, it } from 'vitest';
-import { decisionsToMake, describeWaiting, waitingKind } from './waiting.ts';
+import { decisionCounts, describeWaiting, waitingKind } from './waiting.ts';
 
 const T0 = '2026-11-01T10:00:00.000Z';
 const base = { owner: 'me', ask: null, questions: [] } as unknown as Task;
@@ -24,21 +24,27 @@ describe('waitingKind', () => {
   });
 });
 
-describe('decisionsToMake', () => {
+describe('decisionCounts', () => {
   const answered = question({ answer: { text: 'a', at: T0 } });
+  const dismissed = question({ dismissed: { at: T0, reason: 'x' } as never });
+  const counts = (fields: Partial<Task>) => decisionCounts({ ...base, status: 'todo', ...fields } as Task);
 
-  it('counts Claude\'s open questions, or one for the user\'s own decision without any', () => {
-    expect(decisionsToMake({ ...base, ask: 'decision', status: 'todo' } as Task)).toBe(1);
-    expect(decisionsToMake({ ...base, ask: 'decision', status: 'todo', questions: [question(), question()] } as Task)).toBe(2);
-    // Answering the questions of a decision task decides it: no extra one once they are answered
-    expect(decisionsToMake({ ...base, ask: 'decision', status: 'todo', questions: [answered] } as Task)).toBe(1);
-    expect(decisionsToMake({ ...base, owner: 'claude', status: 'in_progress', questions: [question(), answered] } as Task)).toBe(1);
+  it('counts each of Claude\'s questions, answered or dismissed ones as decided', () => {
+    expect(counts({ owner: 'claude', questions: [question(), answered, dismissed] })).toEqual({ decided: 2, total: 3 });
+    expect(counts({ ask: 'action', questions: [question()] })).toEqual({ decided: 0, total: 1 });
   });
 
-  it('is zero for a decided task, an action and a task of Claude\'s without questions', () => {
-    expect(decisionsToMake({ ...base, ask: 'decision', status: 'done' } as Task)).toBe(0);
-    expect(decisionsToMake({ ...base, ask: 'action', status: 'todo' } as Task)).toBe(0);
-    expect(decisionsToMake({ ...base, owner: 'claude', status: 'todo' } as Task)).toBe(0);
+  it('counts the user\'s own decision once, by its questions when it has some', () => {
+    expect(counts({ ask: 'decision' })).toEqual({ decided: 0, total: 1 });
+    expect(counts({ ask: 'decision', status: 'done' })).toEqual({ decided: 1, total: 1 });
+    // A "No" drops the task: still decided
+    expect(counts({ ask: 'decision', status: 'dropped' })).toEqual({ decided: 1, total: 1 });
+    expect(counts({ ask: 'decision', questions: [question(), answered] })).toEqual({ decided: 1, total: 2 });
+  });
+
+  it('has nothing to count in an action or a task of Claude\'s without questions', () => {
+    expect(counts({ ask: 'action' })).toEqual({ decided: 0, total: 0 });
+    expect(counts({ owner: 'claude' })).toEqual({ decided: 0, total: 0 });
   });
 });
 

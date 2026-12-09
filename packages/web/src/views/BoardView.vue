@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { inherited, openDeps, openQuestions, pathTo, progress, TASK_STATUSES, taskMatches, type Task } from '@ainstorm/core';
+import { inherited, openDeps, pathTo, progress, TASK_STATUSES, taskMatches, type Task } from '@ainstorm/core';
 import { GitBranch, Hourglass, ListTree } from '@lucide/vue';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -52,7 +52,6 @@ const parentPath = (task: Task) => pathTo(scoped.value, task.id).slice(0, -1).ma
           </span>
           <span class="meta">
             <OwnerBadge :task="task" />
-            <span v-if="openQuestions(task).length" class="badge-question">? {{ openQuestions(task).length }}</span>
             <TypeChip v-if="inherited(map.index, task.id, 'type')" :type="inherited(map.index, task.id, 'type')!.value" :inherited="!task.type" />
             <span v-if="task.fromId && task.fromId !== task.parentId" class="badge from"><GitBranch :size="12" aria-hidden="true" /> {{ $t('detail.from') }} <TaskLink :id="task.fromId" /></span>
             <span v-if="openDeps(task, map.task).length" class="badge dep" :title="openDeps(task, map.task).join(', ')">

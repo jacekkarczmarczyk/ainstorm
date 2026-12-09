@@ -8,7 +8,6 @@ import { useTaskActions } from '../composables/useTaskActions.ts';
 import { useMapStore } from '../stores/map.ts';
 import { useTaskSelectionStore } from '../stores/taskSelection.ts';
 import { sessionBusy } from '../ui/run.ts';
-import { decisionsToMake } from '../ui/waiting.ts';
 import { useUiStore } from '../stores/ui.ts';
 import AreaTag from './AreaTag.vue';
 import OwnerBadge from './OwnerBadge.vue';
@@ -32,7 +31,6 @@ const task = computed(() => props.row.task);
 const mark = computed(() => map.marks.get(task.value.id));
 const prog = computed(() => (props.row.hasChildren ? progress(scoped.value, task.value.id) : null));
 const liveCommits = computed(() => task.value.commits.filter(c => c.state === 'live'));
-const toDecide = computed(() => decisionsToMake(task.value));
 // While a filter is on, bold top-level titles would look like part of the match; indentation shows the levels
 const filtering = computed(() => isFilterActive(ui.filter));
 // A finished dependency is no longer waited for
@@ -65,7 +63,7 @@ const { session } = useSelection();
     <span class="name">
       <RunIndicator v-if="mark" :mark="mark" class="run" />
       <!-- Who the task waits for comes right after its id -->
-      <TaskName :task="task"><OwnerBadge :task="task" :to-decide="toDecide" /></TaskName>
+      <TaskName :task="task"><OwnerBadge :task="task" /></TaskName>
     </span>
     <span class="meta">
       <AreaTag v-for="area in task.areas" :key="area" :name="area" />
