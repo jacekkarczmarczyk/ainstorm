@@ -47,6 +47,8 @@ export type PromptKind =
   | { kind: 'delete'; task: Task; subtasks: number }
   | { kind: 'drop'; task: Task; from: TaskStatus }
   | { kind: 'run'; task: Task }
+  /** Run sent to a session busy with another task: it takes this one up next */
+  | { kind: 'runNext'; task: Task }
   | { kind: 'pause'; task: Task }
   | { kind: 'goAhead'; task: Task }
   | { kind: 'focus'; task: Task }
@@ -94,6 +96,7 @@ function render(p: PromptKind, l: PromptPhrases, ref: (t: Task) => string, q: (s
     case 'delete': return fill(p.subtasks > 0 ? l.deletedWithSubtasks : l.deleted, { task: ref(p.task), n: p.subtasks });
     case 'drop': return fill(l.dropped, { task: ref(p.task), from: s[p.from] });
     case 'run': return fill(l.run, { task: ref(p.task) });
+    case 'runNext': return fill(l.runNext, { task: ref(p.task) });
     case 'pause': return fill(l.pause, { task: ref(p.task) });
     case 'goAhead': return fill(l.goAhead, { task: ref(p.task) });
     case 'focus': return fill(l.focus, { task: ref(p.task) });

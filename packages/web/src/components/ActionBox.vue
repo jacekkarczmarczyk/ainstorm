@@ -22,7 +22,7 @@ const id = useId();
 
 <style scoped>
 .action {
-  border: 1.5px solid var(--you); border-radius: 8px; padding: 10px 12px; display: grid; gap: 8px; margin-top: 12px;
+  border: 1.5px solid var(--you); border-radius: 8px; padding: 10px 12px; display: grid; gap: 8px;
   background: color-mix(in srgb, var(--you-soft) 45%, var(--panel));
 }
 .action h3 { margin: 0; color: var(--you); }

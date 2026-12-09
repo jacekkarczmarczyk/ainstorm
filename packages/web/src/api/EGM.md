@@ -21,7 +21,10 @@ only place outside `api/` that depends on the HTTP implementation is `../stores/
   commands not delivered to sessions).
 - `types.ts:ConnectionState` - `'live' | 'reconnecting' | 'auth'`.
 - `httpApi.ts:createHttpApi()` - `MapApi` over the daemon; `httpApi.ts:NotAuthenticatedError` - thrown on HTTP 401.
-- `fixtureApi.ts:createFixtureApi(initial, now?)` - in-memory `MapApi` over `MapEngine`.
+- `fixtureApi.ts:createFixtureApi(initial, now?)` - in-memory `MapApi` over `MapEngine`, plus `dev`
+  (`fixtureApi.ts:FixtureDevTools`): `run(taskId)` and `stop(taskId)` play what the task's session would report (core
+  `applySessionOp` `active` + `setRunning`, or `stop`), so a running task can be seen without a session. `../main.ts`
+  puts `dev` on `window.ainstorm` in dev mode.
 - `inject.ts:MAP_API` - `InjectionKey<MapApi>`; `inject.ts:useMapApi()` - injects it, throws
   `'MapApi is not provided'` when missing.
 
@@ -59,7 +62,9 @@ only place outside `api/` that depends on the HTTP implementation is `../stores/
   `RETRY_MS` (3000 ms) via `setTimeout` (`httpApi.ts:connect`, `recover`).
 - Connection state changes are pushed to `onConnection` listeners only when the state actually changes
   (`httpApi.ts:setState`).
-- The fixture mutates only its in-memory `MapEngine`; no network or storage (`fixtureApi.ts:createFixtureApi`).
+- The fixture mutates only its in-memory `MapEngine`; no network or storage (`fixtureApi.ts:createFixtureApi`). In dev
+  mode `../main.ts` sets the global `window.ainstorm` (the fixture's `dev` tools); production builds never load the
+  fixture.
 
 ## Verification
 

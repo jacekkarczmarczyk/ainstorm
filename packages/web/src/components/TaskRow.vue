@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import { canRun, isFilterActive, isWorking, openDeps, openQuestions, progress, type TreeRow } from '@ainstorm/core';
-import { ChevronDown, ChevronRight, GitBranch, Hourglass, Pause, Play } from '@lucide/vue';
+import { ChevronDown, ChevronRight, GitBranch, Hourglass, ListOrdered, Pause, Play } from '@lucide/vue';
 import { computed } from 'vue';
 import { useScopedIndex } from '../composables/useScopedIndex.ts';
 import { useSelection } from '../composables/useSelection.ts';
 import { useTaskActions } from '../composables/useTaskActions.ts';
 import { useMapStore } from '../stores/map.ts';
 import { useTaskSelectionStore } from '../stores/taskSelection.ts';
+import { sessionBusy } from '../ui/run.ts';
 import { useUiStore } from '../stores/ui.ts';
 import AreaTag from './AreaTag.vue';
 import OwnerBadge from './OwnerBadge.vue';
+import PlayPlusIcon from './PlayPlusIcon.vue';
 import QueuedTag from './QueuedTag.vue';
 import RunIndicator from './RunIndicator.vue';
 import StatusSelect from './StatusSelect.vue';
@@ -61,12 +63,11 @@ const { session } = useSelection();
     >
     <span class="name">
       <RunIndicator v-if="mark" :mark="mark" class="run" />
-      <TaskName :task="task" />
+      <!-- Who the task waits for comes right after its id -->
+      <TaskName :task="task"><OwnerBadge :task="task" :questions="questions" /></TaskName>
     </span>
     <span class="meta">
       <AreaTag v-for="area in task.areas" :key="area" :name="area" />
-      <OwnerBadge :task="task" />
-      <span v-if="questions" class="badge-question" :title="$t('task.question')">? {{ questions }}</span>
       <span v-if="ui.projectKey !== null && map.project(task.projectKey)?.focusTaskId === task.id" class="badge-focus">{{ $t('task.focus') }}</span>
       <span v-if="task.fromId && task.fromId !== task.parentId" class="badge from"><GitBranch :size="12" aria-hidden="true" /> {{ $t('detail.from') }} <TaskLink :id="task.fromId" /></span>
       <span v-if="waitsFor.length" class="badge dep">
@@ -82,6 +83,12 @@ const { session } = useSelection();
     <span class="run-slot">
       <button v-if="runningHere" type="button" class="btn-run pause" :title="$t('task.pause')" :aria-label="$t('task.pause')" @click.stop="actions.requestSession('pause', task, runningSession)">
         <Pause :size="12" />
+      </button>
+      <!-- Sent to a session and waiting for its turn: the queue, not ▶ again -->
+      <span v-else-if="map.queued.get(task.id)" class="queued-icon" role="img" :aria-label="$t('queue.queuedHelp')" :title="$t('queue.queuedHelp')"><ListOrdered :size="14" aria-hidden="true" /></span>
+      <!-- The session works on another task: Run puts this one in its queue -->
+      <button v-else-if="canRun(task) && session && sessionBusy(session, task.id)" type="button" class="btn-run" :title="$t('task.queue', { id: task.id })" :aria-label="$t('task.queue', { id: task.id })" @click.stop="actions.requestSession('run', task, session)">
+        <PlayPlusIcon />
       </button>
       <button v-else-if="canRun(task) && session" type="button" class="btn-run" :title="$t('task.run', { id: task.id })" :aria-label="$t('task.run', { id: task.id })" @click.stop="actions.requestSession('run', task, session)">
         <Play :size="12" />
@@ -110,6 +117,7 @@ const { session } = useSelection();
 .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; }
 .run-slot { width: 26px; display: grid; place-items: center; }
 .btn-run { color: var(--muted); opacity: .45; }
+.queued-icon { display: grid; place-items: center; color: var(--claude); }
 .btn-run.pause { color: var(--s-deferred); opacity: 1; }
 /* Always visible but greyed out; full colour when the row is hovered, focused or selected */
 .row:hover .btn-run, .row:focus-within .btn-run, .row.selected .btn-run { opacity: 1; color: var(--s-in_progress); }

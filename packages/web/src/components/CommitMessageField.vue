@@ -4,15 +4,16 @@ import { Pencil } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import CommitMessageDialog from './CommitMessageDialog.vue';
 
-// The commit message of a code task (its `Commit:` line): the text itself is the button that opens the editor
-const props = defineProps<{ task: Task; inDialog?: boolean }>();
+// The commit message of a code task (its `Commit:` line): the text itself is the button that opens the editor.
+// Bare: without its own label, where a row label names it already.
+const props = defineProps<{ task: Task; inDialog?: boolean; bare?: boolean }>();
 const message = computed(() => splitCommit(props.task.description).message);
 const editing = ref(false);
 </script>
 
 <template>
   <div class="commit">
-    <span class="label">{{ $t('commit.label') }}</span>
+    <span v-if="!bare" class="label">{{ $t('commit.label') }}</span>
     <button type="button" class="edit" :title="$t('commit.edit')" :aria-label="$t('commit.edit')" @click="editing = true">
       <span v-if="message" class="msg">{{ message }}</span>
       <span v-else class="none">{{ $t('commit.none') }}</span>
@@ -29,7 +30,7 @@ const editing = ref(false);
   border: 0; border-radius: 5px; background: none; color: inherit; text-align: left; cursor: pointer;
 }
 .msg { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--f-mono); font-size: var(--fs-s); }
-.none { font-size: var(--fs-s); color: var(--muted); }
+.none { font-size: var(--fs-s); color: var(--muted); white-space: nowrap; }
 .icon { flex: none; margin-top: 3px; color: var(--muted); }
 .edit:hover, .edit:focus-visible { background: var(--sunk); }
 .edit:hover .icon, .edit:focus-visible .icon { color: var(--ink); }

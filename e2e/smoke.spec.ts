@@ -17,7 +17,7 @@ test('start page shows all projects and what waits on the user anywhere', async 
   // Tasks for you are counted per project card, never in the header
   const header = page.getByRole('banner');
   await expect(header.getByRole('button', { name: /tasks? for you/ })).toHaveCount(0);
-  await expect(page.locator('article.project', { hasText: 'shop' }).getByText('6 tasks for you')).toBeVisible();
+  await expect(page.locator('article.project', { hasText: 'shop' }).getByText('7 tasks for you')).toBeVisible();
   await page.goto('/p/PRJ');
   await expect(header.getByRole('button', { name: /tasks? for you/ })).toHaveCount(0);
   await page.goto('/');

@@ -2553,6 +2553,97 @@
    "version": 1
   },
   {
+   "id": "PRJ-53",
+   "projectKey": "PRJ",
+   "title": "Checkout: payment provider",
+   "description": "Example task for the demo: checkout: payment provider. Fictional content.",
+   "status": "in_progress",
+   "type": "feat",
+   "areas": [
+    "payments"
+   ],
+   "owner": "claude",
+   "ask": null,
+   "parentId": null,
+   "fromId": null,
+   "deps": [],
+   "planPath": null,
+   "planRef": null,
+   "branch": null,
+   "issue": null,
+   "pr": null,
+   "deferReason": null,
+   "criteria": [],
+   "decisions": [
+    {
+     "at": "2026-11-02T09:10:00.000Z",
+     "summary": "Card payments go through the provider’s hosted page",
+     "detail": "No card data passes through our servers, so the PCI scope stays small."
+    },
+    {
+     "at": "2026-11-03T14:25:00.000Z",
+     "summary": "Refunds stay manual for now",
+     "detail": ""
+    }
+   ],
+   "commits": [],
+   "sessionIds": [
+    "ed08d5d7-18da-4b7e-8239-87b2b703b793"
+   ],
+   "questions": [
+    {
+     "id": "PRJ-53-q1",
+     "sessionId": "ed08d5d7-18da-4b7e-8239-87b2b703b793",
+     "text": "Which payment provider should checkout use?",
+     "options": [
+      "Stripe",
+      "Adyen",
+      "PayU"
+     ],
+     "multi": false,
+     "askedAt": "2026-11-02T08:40:00.000Z",
+     "answer": {
+      "text": "Stripe",
+      "at": "2026-11-02T09:05:00.000Z"
+     },
+     "dismissed": null
+    },
+    {
+     "id": "PRJ-53-q2",
+     "sessionId": "ed08d5d7-18da-4b7e-8239-87b2b703b793",
+     "text": "Should saved cards be offered to returning customers?",
+     "options": [
+      "Yes",
+      "No",
+      "Later, as a separate task"
+     ],
+     "multi": false,
+     "askedAt": "2026-11-03T15:00:00.000Z",
+     "answer": null,
+     "dismissed": null
+    },
+    {
+     "id": "PRJ-53-q3",
+     "sessionId": "ed08d5d7-18da-4b7e-8239-87b2b703b793",
+     "text": "Which currencies must checkout support at launch?",
+     "options": [
+      "PLN",
+      "EUR",
+      "USD",
+      "GBP"
+     ],
+     "multi": true,
+     "askedAt": "2026-11-03T15:02:00.000Z",
+     "answer": null,
+     "dismissed": null
+    }
+   ],
+   "archivedAt": null,
+   "createdAt": "2026-11-02T08:30:00.000Z",
+   "updatedAt": "2026-11-03T15:02:00.000Z",
+   "version": 1
+  },
+  {
    "id": "PP-1",
    "projectKey": "PP",
    "title": "Notifications: input validation",

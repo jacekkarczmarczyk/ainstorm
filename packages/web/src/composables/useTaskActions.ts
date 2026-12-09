@@ -17,6 +17,7 @@ import { useDialogStore, type PreparedPrompt } from '../stores/dialog.ts';
 import { useMapStore } from '../stores/map.ts';
 import { useToastStore, type ToastAction } from '../stores/toasts.ts';
 import { useUiStore, type SessionAction } from '../stores/ui.ts';
+import { sessionBusy } from '../ui/run.ts';
 import { useClipboard } from './useClipboard.ts';
 
 interface ChangeSpec {
@@ -114,7 +115,7 @@ export function useTaskActions() {
         action: spec.action, task: spec.task, tasks: spec.tasks ?? [spec.task], changeId, title: spec.title, description: spec.description ?? '',
         warning: spec.warning ?? null, confirmLabel: spec.confirmLabel, danger: spec.danger ?? false, prompts, targets,
         pasteOnly: spec.copyNow ?? false, pasteHint: spec.pasteHint ?? null, listTasks: !['transferMany', 'move', 'moveMany'].includes(spec.prompt.kind),
-        runTasks: spec.prompt.kind === 'runMany' ? [...spec.prompt.tasks] : spec.prompt.kind === 'run' ? [spec.task] : [],
+        runTasks: spec.prompt.kind === 'runMany' ? [...spec.prompt.tasks] : spec.prompt.kind === 'run' || spec.prompt.kind === 'runNext' ? [spec.task] : [],
         commit: notify => commit(notify),
       });
     } else if (spec.copyNow) {
@@ -250,13 +251,17 @@ export function useTaskActions() {
     });
   }
 
-  /** Run, Pause and Go ahead: a prompt for the session working on the task (or a command that starts one). */
+  /**
+   * Run, Pause and Go ahead: a prompt for the session working on the task (or a command that starts one). A Run to a
+   * session busy with another task asks it to take this one up next; the map records it as any Run.
+   */
   function requestSession(request: 'run' | 'pause' | 'goAhead', task: Task, session?: Session) {
     const target = session ?? targetsFor(task)[0] ?? null;
+    const next = request === 'run' && target !== null && sessionBusy(target, task.id);
     return perform({
-      action: request, task, prompt: { kind: request, task },
+      action: request, task, prompt: { kind: next ? 'runNext' : request, task },
       command: () => ({ type: 'requestSession', request, taskId: task.id, sessionId: target?.id ?? null }),
-      title: t(`dialog.${request}Title`, { id: task.id }), confirmLabel: t('dialog.copyAndRecord'),
+      title: t(next ? 'dialog.runNextTitle' : `dialog.${request}Title`, { id: task.id }), confirmLabel: t('dialog.copyAndRecord'),
       doneText: target ? t('toast.runCopied', { session: target.title }) : t('toast.newSessionCopied', { id: task.id }),
       copyNow: true, session: target,
     });

@@ -48,6 +48,11 @@ input:not([type="checkbox"], [type="radio"]):focus-visible, textarea:focus-visib
 .badge.dep { color: var(--s-blocked); }
 .badge.sha { font-family: var(--f-mono); color: var(--s-done); }
 .badge-you { font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding-inline: 7px; background: var(--you); color: var(--on-strong); }
+/* Claude's open questions inside the user's badge: a counter like the ones of the You | Claude switch */
+.badge-you-q {
+  margin: 0 -3px 0 2px; min-width: 16px; padding: 0 5px; border-radius: 8px; font-weight: 700; line-height: 16px; letter-spacing: 0;
+  text-align: center; font-variant-numeric: tabular-nums; background: color-mix(in srgb, currentColor 22%, transparent);
+}
 .badge-claude { font-weight: 600; color: var(--claude); background: var(--claude-soft); }
 .badge-focus { font-weight: 600; background: var(--accent); color: var(--on-strong); }
 .badge-question {

@@ -47,7 +47,7 @@ export const enGB = {
   task: {
     markDone: 'Mark {id} as done', select: 'Select {id}', changeStatus: 'Status of {id}', you: 'You · {ask}', waitsForLabel: 'waits for', focus: 'focus',
     proposal: 'Claude · proposal', proposalHelp: 'Claude presents an opinion and options first; then it becomes your decision.',
-    run: 'Run {id} in a Claude session', pause: 'Pause the session', question: 'Claude has a question for you',
+    run: 'Run {id} in a Claude session', queue: 'Queue {id}: the session takes it up after its current task', pause: 'Pause the session', question: 'Claude has a question for you',
   },
   run: {
     self: 'Claude is working on this ({session})', inside: 'Claude is working inside: {task} ({session})',
@@ -55,17 +55,21 @@ export const enGB = {
     idleSelf: 'Last worked on in {session}, which is between turns', idleInside: 'Last worked on inside: {task} ({session}, between turns)',
   },
   detail: {
-    label: 'Task details', pick: 'Pick a task to see its details.', hide: 'Hide', close: 'Close', run: 'Run', pause: 'Pause', resume: 'Resume',
+    label: 'Task details', pick: 'Pick a task to see its details.', hide: 'Hide', close: 'Close', run: 'Run', queue: 'Add to the session’s queue', pause: 'Pause', resume: 'Resume',
     setFocus: 'Set as project focus', isFocus: 'Project focus', clearFocus: 'Clear project focus',
     clearFocusTitle: 'Clear the project focus?', clearFocusText: '{id} stops being the focus of {project}. The project will have no focus until you set one.', showMore: 'Show full description', showLess: 'Show less',
     owner: 'Owner', ownerMe: 'You ({ask})', ownerMeNoAsk: 'You', ownerClaude: 'Claude', ownerClaudeProposal: 'Claude, proposal first (then your decision)', project: 'Project', areas: 'Areas', branch: 'Branch', plan: 'Plan',
     issue: 'Issue', pr: 'PR', from: 'from',
-    whyDeferred: 'Why deferred', doneWhen: 'Done when', allMet: 'All met', next: 'Next: {text}', decisions: 'Decisions', latest: 'Latest: {text}',
+    whyDeferred: 'Why deferred', doneWhen: 'Done when',
     subtasks: 'Subtasks', dependencies: 'Dependencies', waitsFor: 'Waits for', waitedFor: 'Waited for (done)', blocks: 'Blocks', origin: 'Origin', foundDuring: 'From',
     foundHere: 'Found while working on this', commits: 'Commits', earlier: 'Earlier versions ({n}): squashed, amended or removed',
     otherSessions: 'Also in other sessions', history: 'History', noEvents: 'No events yet.', inApp: 'in the app',
-    drop: 'Drop…', delete: 'Delete…', edit: 'Edit…', addSubtask: 'Add subtask', moreActions: 'More actions', questions: 'Questions from Claude', open: '{n} open', copyId: 'Copy {id}', copyPathOf: 'Copy the path {path}',
+    drop: 'Drop…', delete: 'Delete…', edit: 'Edit…', addSubtask: 'Add subtask', moreActions: 'More actions', questions: 'Questions from Claude', copyId: 'Copy {id}', copyPathOf: 'Copy the path {path}',
     openPlan: 'Open {path}', openPlanFailed: 'Could not open the plan: {error}',
+    tabs: 'Task sections', tab: { overview: 'Overview', decisions: 'Decisions', details: 'Details', history: 'History' }, waitsOnYou: 'Waits on you',
+    noDecisions: 'No decisions in this task', toDecide: '{n} to decide | {n} to decide', allDecided: 'All decided', recorded: 'Recorded',
+    activity: 'Activity', answeredQuestions: 'Answered questions',
+    overviewEmpty: 'Nothing to do here. Where the task lives is under Details, what happened under History.',
   },
   question: {
     asked: 'Asked {when} ·', pickOne: 'Pick one, or write your own.', pickAny: 'Pick any that apply.',
@@ -129,11 +133,10 @@ export const enGB = {
     createTitle: 'Ask Claude to create a GitHub issue for {id}?', closeTitle: 'Ask Claude to close the GitHub issue of {id}?',
   },
   criteria: {
-    mark: 'Mark…', dialog: '“Done when” of {id}', help: 'Tick what is done, untick what is not; Claude gets the changes.',
     send: 'Send to Claude', confirmTitle: 'Send the marked criteria of {id} to Claude?', sent: 'Criteria of {id} marked and sent to Claude.',
     check: 'Ask Claude to check', checkTitle: 'Ask Claude to check the “done when” criteria of {id}?',
     checkHint: 'Claude compares the criteria with the work done, ticks those met and says which are still open.',
-    checkSent: 'Sent to Claude: check the criteria of {id}', unchanged: 'Nothing changed yet.',
+    checkSent: 'Sent to Claude: check the criteria of {id}',
   },
   commit: {
     label: 'Commit message', placeholder: 'e.g. fix(web): …', save: 'Save', revert: 'Back to the saved version',
@@ -237,7 +240,7 @@ export const enGB = {
   },
   dialog: {
     deleteTitle: 'Delete {id}?', dropTitle: 'Drop {id}?', statusTitle: '{id}: {from} → {to}?', promoteTitle: 'Move {id} into the plan?',
-    answerTitle: 'Send your answer for {id}?', runTitle: 'Ask Claude to work on {id}?', pauseTitle: 'Ask Claude to pause {id}?',
+    answerTitle: 'Send your answer for {id}?', runTitle: 'Ask Claude to work on {id}?', runNextTitle: 'Ask Claude to take up {id} after its current task?', pauseTitle: 'Ask Claude to pause {id}?',
     goAheadTitle: 'Approve and let Claude start {id}?', copyAndRecord: 'Copy and record', promptLabel: 'Prompt for {session}',
     pasteInto: 'This is not sent automatically: the button copies the prompt, then paste it into the session „{session}” in its terminal.',
     pasteNewSession: 'No open session works on this task: the button copies a command that starts a new session; run it in the project folder.',

@@ -173,8 +173,10 @@ test('answering a question closes the decision', async ({ page }) => {
   await page.getByLabel('Create a separate task for later').check();
   await page.getByRole('button', { name: 'Send answer' }).click();
   await dialog(page).getByRole('button', { name: 'Send answer' }).click();
-  await expect(page.getByText('Your answer:')).toBeVisible();
   await expect(rowTitle(page, 'PRJ-30')).toHaveClass(/t-done/);
+  // The answered question stays on the Decisions tab, which shows all are decided
+  await expect(page.getByText('Your answer:')).toBeVisible();
+  await expect(taskPanel(page).getByRole('tab', { name: 'Decisions All decided' })).toHaveAttribute('aria-selected', 'true');
 });
 
 test('"Still relevant?" sends a recheck prompt and leaves the question open', async ({ page }) => {
@@ -290,9 +292,9 @@ test('a subtask is added from the panel, and Undo takes it away', async ({ page 
   const form = page.getByRole('dialog', { name: 'Add a subtask under PRJ-45' });
   await form.getByLabel('Title').fill('Inventory: check stock levels');
   await form.getByRole('button', { name: 'Add', exact: true }).click();
-  await expect(row(page, 'PRJ-53')).toContainText('Inventory: check stock levels');
+  await expect(row(page, 'PRJ-54')).toContainText('Inventory: check stock levels');
   await toast(page).getByRole('button', { name: 'Undo' }).click();
-  await expect(row(page, 'PRJ-53')).toHaveCount(0);
+  await expect(row(page, 'PRJ-54')).toHaveCount(0);
 });
 
 test('"Add and run" adds a task and copies the prompt that starts it', async ({ page }) => {
@@ -302,8 +304,8 @@ test('"Add and run" adds a task and copies the prompt that starts it', async ({ 
   await page.getByRole('button', { name: 'Add and run' }).click();
   await expect(dialog(page).getByLabel('Notify session automatically')).toHaveCount(0);
   await dialog(page).getByRole('button', { name: 'Copy and record' }).click();
-  expect(await clipboardText(page)).toMatch(shopPrompt('In the ainstorm map I added PRJ-53 “New top task” to the top level. Start working on it'));
-  await expect(row(page, 'PRJ-53')).toBeVisible();
+  expect(await clipboardText(page)).toMatch(shopPrompt('In the ainstorm map I added PRJ-54 “New top task” to the top level. Start working on it'));
+  await expect(row(page, 'PRJ-54')).toBeVisible();
 });
 
 test('the Edit button changes title and criteria; the other actions are in its menu', async ({ page }) => {
@@ -316,7 +318,7 @@ test('the Edit button changes title and criteria; the other actions are in its m
   await form.getByLabel('Criterion 1', { exact: true }).fill('tests pass');
   await form.getByRole('button', { name: 'Save' }).click();
   await expect(panel.getByRole('heading', { level: 2 })).toHaveText('Inventory: refactoring, part 1');
-  await expect(panel.getByText('Next: tests pass')).toBeVisible();
+  await expect(panel.getByRole('checkbox', { name: 'tests pass' })).toBeVisible();
   // The menu behind the arrow: Esc closes it
   await panel.getByRole('button', { name: 'More actions' }).click();
   await expect(page.getByRole('menuitem')).toHaveText(['Move…', 'Drop…', 'Delete…']);
@@ -342,7 +344,8 @@ test('the commit message is edited in the panel and in the run dialog, as one li
   const editor = page.getByRole('dialog', { name: 'Change the commit message of PRJ-45' });
   const field = editor.getByRole('textbox', { name: 'Commit message' });
   const save = editor.getByRole('button', { name: 'Save', exact: true });
-  await expect(panel.getByText('None yet')).toBeVisible();
+  // The issue row says "None yet" too
+  await expect(panel.getByRole('button', { name: 'Edit commit message' })).toHaveText('None yet');
   await panel.getByRole('button', { name: 'Edit commit message' }).click();
   await expect(save).toBeDisabled();
   await field.fill('fix(web): old');
@@ -422,7 +425,8 @@ test('a decision of the user\'s closes the task and is recorded in it', async ({
   await dialog(page).getByRole('button', { name: 'Yes', exact: true }).click();
   await expect(panel.getByRole('button', { name: 'Yes', exact: true })).toHaveCount(0);
   await expect(rowTitle(page, 'PRJ-52')).toHaveClass(/t-done/);
-  await expect(panel.getByText('Latest: yes — remove them')).toBeVisible();
+  await expect(panel.getByRole('tab', { name: 'Decisions All decided' })).toBeVisible();
+  await expect(panel.getByText('yes — remove them', { exact: true })).toBeVisible();
 });
 
 test('an action of the user\'s is marked done from the panel, and can be undone', async ({ page }) => {
@@ -448,7 +452,7 @@ test('a decision without a question takes an answer of the user\'s own', async (
   await expect(dialog(page).locator('pre')).toContainText('> Option 1, without the desktop shortcut');
   await dialog(page).getByRole('button', { name: 'Send answer' }).click();
   await expect(rowTitle(page, 'PRJ-52')).toHaveClass(/t-done/);
-  await expect(panel.getByText('Latest: Option 1, without the desktop shortcut')).toBeVisible();
+  await expect(panel.getByText('Option 1, without the desktop shortcut', { exact: true })).toBeVisible();
 });
 
 test('a decision of no drops the task', async ({ page }) => {
@@ -648,22 +652,20 @@ test('the tree shows the user\'s tasks or Claude\'s', async ({ page }) => {
   await expect(row(page, 'PRJ-2')).toBeVisible();
 });
 
-test('"done when" criteria are marked in their own dialog and sent to Claude, or Claude is asked to check them', async ({ page }) => {
+test('a "done when" criterion is ticked in the panel and sent to Claude, or Claude is asked to check them', async ({ page }) => {
   await page.goto(`${SHOP}/tree/PRJ-26`);
   const panel = taskPanel(page);
-  const marking = page.getByRole('dialog', { name: '“Done when” of PRJ-26' });
-  await panel.getByRole('button', { name: 'Mark…' }).click();
-  await expect(marking.getByRole('button', { name: 'Send to Claude' })).toBeDisabled();
-  await marking.getByLabel(/Criterion 1:/).check();
-  await marking.getByRole('button', { name: 'Send to Claude' }).click();
-  // The usual confirmation of what goes to Claude, with the changes in the prompt
+  const box = panel.getByRole('checkbox', { name: /Criterion 1:/ });
+  await box.click();
+  // The usual confirmation of what goes to Claude, with the change in the prompt; the box waits for it
+  await expect(box).not.toBeChecked();
   await expect(dialog(page).locator('pre')).toContainText('- met: “Criterion 1: shipping: performance fix works and has tests”');
   await dialog(page).getByRole('button', { name: 'Send to Claude' }).click();
   await expect(toast(page)).toContainText('Criteria of PRJ-26 marked and sent to Claude.');
+  await expect(box).toBeChecked();
   await expect(panel.getByText('1/4')).toBeVisible();
 
-  await panel.getByRole('button', { name: 'Mark…' }).click();
-  await marking.getByRole('button', { name: 'Ask Claude to check' }).click();
+  await panel.getByRole('button', { name: 'Ask Claude to check' }).click();
   await expect(dialog(page).locator('pre')).toContainText('Check the "done when" criteria of PRJ-26');
   await dialog(page).getByRole('button', { name: 'Ask Claude to check' }).click();
   await expect(toast(page)).toContainText('Sent to Claude: check the criteria of PRJ-26');

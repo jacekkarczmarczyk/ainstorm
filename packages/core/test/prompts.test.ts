@@ -57,6 +57,7 @@ describe('buildPrompt', () => {
       { kind: 'delete', task, subtasks: 2 },
       { kind: 'drop', task, from: 'todo' },
       { kind: 'run', task },
+      { kind: 'runNext', task },
       { kind: 'pause', task },
       { kind: 'goAhead', task },
       { kind: 'focus', task },
@@ -74,6 +75,10 @@ describe('buildPrompt', () => {
     ] as const;
     for (const kind of kinds) expect(buildPrompt(kind, 1, target).length).toBeGreaterThan(40);
     expect(buildPrompt(kinds[0], 1, target)).toContain('together with 2 subtasks');
+    // Run to a busy session: after its current task, queued right away
+    const next = buildPrompt({ kind: 'runNext', task }, 1, target);
+    expect(next).toContain(`When you have finished the task you are working on now, start working on ${task.id} `);
+    expect(next).toContain('(session_queue)');
     expect(buildPrompt({ kind: 'delete', task, subtasks: 0 }, 1, target)).not.toContain('together with');
     // Criteria the user marked: each change on a line of its own, its text quoted
     expect(buildPrompt({ kind: 'criteria', task, changes: [{ text: 'tests pass', done: true }, { text: 'docs\nupdated', done: false }] }, 1, target))

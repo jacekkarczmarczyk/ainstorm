@@ -23,7 +23,10 @@ import { router } from './router.ts';
 async function createApi(): Promise<MapApi> {
   if (import.meta.env.PROD) return createHttpApi();
   const [{ createFixtureApi }, fixture] = await Promise.all([import('./api/fixtureApi.ts'), import('./fixtures/map.json')]);
-  return createFixtureApi(MapSnapshot.parse(fixture.default));
+  const api = createFixtureApi(MapSnapshot.parse(fixture.default));
+  // In the browser console: ainstorm.run('PRJ-45') makes the task's session work on it, ainstorm.stop('PRJ-45') ends its turn
+  (window as unknown as { ainstorm: unknown }).ainstorm = api.dev;
+  return api;
 }
 
 const api = await createApi();
