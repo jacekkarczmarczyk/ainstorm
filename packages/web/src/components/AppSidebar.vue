@@ -39,7 +39,12 @@ function sessionTarget(s: Session): RouteLocationRaw {
     ? { name: view.value, params: { sessionId: map.sessionParam(s.id) }, query: route.query }
     : { name: 'tree', params: { sessionId: map.sessionParam(s.id) } };
 }
-const waitingTarget = (s: Session) => ({ name: 'tree', params: { sessionId: map.sessionParam(s.id), ...(s.waiting?.kind === 'task' ? { taskId: s.waiting.taskId } : {}) } });
+// The task the session waits on, in the tree, keeping the filters when they come from a session view (like sessionTarget)
+const waitingTarget = (s: Session): RouteLocationRaw => ({
+  name: 'tree',
+  params: { sessionId: map.sessionParam(s.id), ...(s.waiting?.kind === 'task' ? { taskId: s.waiting.taskId } : {}) },
+  ...(view.value && SESSION_VIEWS.includes(view.value) ? { query: route.query } : {}),
+});
 const projectName = (key: string) => map.project(key)?.name ?? key;
 </script>
 

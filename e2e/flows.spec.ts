@@ -741,3 +741,10 @@ test('the sidebar leads to the projects and their sessions', async ({ page }) =>
   await expect(page).toHaveURL(/\/p\/PRJ$/);
   await expect(nav.locator('.sb-sessions').getByRole('link', { name: /Cart and payments rework/ })).toBeVisible();
 });
+
+test('a session waiting on the user opens from the sidebar on its task, keeping the filters', async ({ page }) => {
+  await page.goto(`${SHOP}/tree?owner=me`);
+  const nav = page.getByRole('navigation', { name: 'Projects and sessions' });
+  await nav.locator('.sb-waiting').getByRole('link', { name: /Invoice module cleanup/ }).click();
+  await expect(page).toHaveURL(/\/s\/7b4c4db1\/tree\/PP-44\?owner=me$/);
+});
