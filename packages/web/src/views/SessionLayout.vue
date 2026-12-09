@@ -86,15 +86,35 @@ const panel = computed(() => !isMobile.value && !ui.panelHidden && !!taskId.valu
   position: absolute; top: 0; right: 0; bottom: 0; z-index: 5; width: var(--detail-w);
   display: grid; grid-template-columns: 6px minmax(0, 1fr); box-shadow: -12px 0 28px rgb(0 0 0 / .12);
 }
-.dock-enter-active, .dock-leave-active { transition: transform .22s ease; }
-.dock-enter-from, .dock-leave-to { transform: translateX(100%); }
+/* Like a ball under constant acceleration: opening, the panel falls in to the left and bounces off its place five times
+   (each bounce 0.6 of the speed, so 0.36 of the height); closing, it falls out to the right with the same acceleration.
+   Each fall is ease-in and each rise ease-out quadratic, so every segment is an exact parabola. */
+.dock-enter-active { animation: dock-bounce 1.08s; }
+.dock-leave-active { transition: transform .288s cubic-bezier(.333, 0, .667, .333); }
+.dock-leave-to { transform: translateX(100%); }
+/* Falls (toward the floor on the left) speed up: ease-in; rises (back to the right) slow down: ease-out */
+@keyframes dock-bounce {
+  0% { transform: translateX(100%); animation-timing-function: cubic-bezier(.333, 0, .667, .333); }
+  26.55% { transform: translateX(0); animation-timing-function: cubic-bezier(.333, .667, .667, 1); }
+  42.48% { transform: translateX(36%); animation-timing-function: cubic-bezier(.333, 0, .667, .333); }
+  58.41% { transform: translateX(0); animation-timing-function: cubic-bezier(.333, .667, .667, 1); }
+  67.96% { transform: translateX(12.96%); animation-timing-function: cubic-bezier(.333, 0, .667, .333); }
+  77.52% { transform: translateX(0); animation-timing-function: cubic-bezier(.333, .667, .667, 1); }
+  83.26% { transform: translateX(4.67%); animation-timing-function: cubic-bezier(.333, 0, .667, .333); }
+  88.99% { transform: translateX(0); animation-timing-function: cubic-bezier(.333, .667, .667, 1); }
+  92.43% { transform: translateX(1.68%); animation-timing-function: cubic-bezier(.333, 0, .667, .333); }
+  95.87% { transform: translateX(0); animation-timing-function: cubic-bezier(.333, .667, .667, 1); }
+  97.94% { transform: translateX(.6%); animation-timing-function: cubic-bezier(.333, 0, .667, .333); }
+  100% { transform: translateX(0); }
+}
 /* The panel's left edge is the handle: a hairline that turns into the accent when grabbed */
 .handle { cursor: col-resize; position: relative; touch-action: none; background: var(--panel); z-index: 1; }
 .handle::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 1px; background: var(--line); transition: background .15s, width .15s; }
 .handle:hover::after, .handle:focus-visible::after { background: var(--accent); width: 3px; }
 .handle:focus-visible { outline: none; }
 @media (prefers-reduced-motion: reduce) {
-  .dock-enter-active, .dock-leave-active { transition: none; }
+  .dock-enter-active { animation: none; }
+  .dock-leave-active { transition: none; }
 }
 /* A column, so a view can take the height left (the board scrolls its columns on their own) */
 .ws-content { flex: 1; min-height: 0; overflow: auto; padding: 16px 28px 0; display: flex; flex-direction: column; gap: 12px; }
