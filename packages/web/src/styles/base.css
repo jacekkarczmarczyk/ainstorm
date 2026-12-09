@@ -48,8 +48,9 @@ input:not([type="checkbox"], [type="radio"]):focus-visible, textarea:focus-visib
 .badge.dep { color: var(--s-blocked); }
 .badge.sha { font-family: var(--f-mono); color: var(--s-done); }
 .badge-you { font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding-inline: 7px; background: var(--you); color: var(--on-strong); border: 1px solid var(--you); }
-/* YOU starts with an icon and ACTION / DECISION with text: both centred on the line, so they sit level next to each other */
-.badge-you, .badge-ask { vertical-align: middle; }
+/* YOU is only an icon, ACTION / DECISION text: one height, centred on the line, so they sit level next to each other */
+.badge-you, .badge-ask { vertical-align: middle; box-sizing: border-box; min-height: calc(1.5em + 4px); }
+.badge-you.icon-only { padding-inline: 4px; }
 /* What the task wants from the user (ACTION, DECISION): amber while it waits, green once done, grey when dropped */
 .badge-ask { font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding-inline: 7px; border: 1px solid; }
 .badge-ask.todo { color: var(--s-deferred); background: color-mix(in srgb, var(--s-deferred) 12%, var(--panel)); }
