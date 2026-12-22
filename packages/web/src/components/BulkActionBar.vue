@@ -169,18 +169,11 @@ const areas = computed(() => [...new Set([...projectAreas(map.snapshot, props.se
 /* A list, not a button: the native options take their colours from it, so it keeps the panel background */
 select.btn { padding-right: 4px; background: var(--panel); }
 /* The lists are the size of the filter dropdowns and open upwards: the bar sits at the bottom */
-/* On a phone they open from the bottom of the screen, as everywhere */
-@media (min-width: 761px) {
-  .pick :deep(.dd-pop) { top: auto; bottom: calc(100% + 4px); left: auto; right: 0; }
-}
+.pick :deep(.dd-pop) { top: auto; bottom: calc(100% + 4px); left: auto; right: 0; }
 .warning { margin: 0; display: flex; gap: 6px; align-items: flex-start; color: var(--s-blocked); font-size: var(--fs-s); font-weight: 500; white-space: normal; }
 .warning svg { flex: none; margin-top: 2px; }
 /* The type's colour swatch, as in the type filter */
 .swatch-label { display: inline-flex; align-items: center; gap: 6px; }
 .swatch-label::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: hsl(var(--h) var(--chip-s) var(--chip-l)); }
 .warning .tid { text-decoration: underline dotted; text-underline-offset: 2px; cursor: help; }
-@media (max-width: 760px) {
-  /* Above the bottom navigation (it sits just over it), so the lists that open from the bottom are not covered */
-  .bulk { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 21; }
-}
 </style>

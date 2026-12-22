@@ -52,7 +52,6 @@ export const useUiStore = defineStore('ui', () => {
   }
   const collapsed = ref(new Set<string>());
   const panelHidden = ref(false);
-  const sheetOpen = ref(false);
 
   function toggleCollapsed(id: string) {
     const next = new Set(collapsed.value);
@@ -76,7 +75,7 @@ export const useUiStore = defineStore('ui', () => {
   }
 
   return {
-    projectKey, theme, detailWidth, notifyAuto, notifyWaiting, showOutline, pluginDir, promptLanguage, confirm, filter, collapsed, panelHidden, sheetOpen,
+    projectKey, theme, detailWidth, notifyAuto, notifyWaiting, showOutline, pluginDir, promptLanguage, confirm, filter, collapsed, panelHidden,
     toggleCollapsed, expand, patchFilter, setConfirm, cycleTheme,
     resetFilter: () => setFilter(EMPTY_FILTER),
   };

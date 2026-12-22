@@ -28,7 +28,7 @@ The root holds only tooling configuration:
   Node >= 26 runs `.ts` files directly (`package.json:engines`).
 - `vitest.config.ts`: four test projects, `core`, `server`, `plugin` (node) and `web` (jsdom, extends
   `packages/web/vite.config.ts`); coverage gate of 90 % lines on `packages/core/src/**`.
-- `playwright.config.ts`: `e2e/` against the dev UI on `127.0.0.1:5174` (fixture data, no daemon), desktop and mobile.
+- `playwright.config.ts`: `e2e/` against the dev UI on `127.0.0.1:5174` (fixture data, no daemon), desktop.
 - `playwright.daemon.config.ts`: `e2e-daemon/` against a real daemon on port 4478 with data in `.daemon-test/`
   (`DAEMON_HOME`), never in `~/.ainstorm`; needs `pnpm build` first.
 - `eslint.config.js`: typescript-eslint + eslint-plugin-vue recommended; template layout rules off.

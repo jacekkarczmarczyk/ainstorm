@@ -43,7 +43,4 @@ const toasts = useToastStore();
 .close { border: 0; background: none; color: var(--bg); opacity: .7; cursor: pointer; padding: 0 2px; display: inline-grid; }
 .bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--accent); transform-origin: left; }
 .toast.paused .bar { background: var(--s-deferred); }
-@media (max-width: 760px) {
-  .toasts { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
-}
 </style>

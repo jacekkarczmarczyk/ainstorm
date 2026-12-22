@@ -48,7 +48,7 @@ import TaskIdLabel from './TaskIdLabel.vue';
 import TaskLink from './TaskLink.vue';
 import TypeChip from './TypeChip.vue';
 
-const props = defineProps<{ task: Task; mobile: boolean }>();
+const props = defineProps<{ task: Task }>();
 const api = useMapApi();
 const toasts = useToastStore();
 const i18n = useI18n();
@@ -200,8 +200,7 @@ async function openPlan() {
           </span>
         </div>
         <button v-if="!isFocus" type="button" class="btn ghost sm icon-btn" :title="$t('detail.setFocus')" :aria-label="$t('detail.setFocus')" @click="actions.setFocus(t)"><Crosshair :size="15" aria-hidden="true" /></button>
-        <button v-if="mobile" type="button" class="btn sm" @click="ui.sheetOpen = false">{{ $t('detail.close') }}</button>
-        <button v-else type="button" class="btn ghost sm icon-btn" :aria-label="$t('detail.hide')" :title="$t('detail.hide')" @click="ui.panelHidden = true"><X :size="16" /></button>
+        <button type="button" class="btn ghost sm icon-btn" :aria-label="$t('detail.hide')" :title="$t('detail.hide')" @click="ui.panelHidden = true"><X :size="16" /></button>
       </div>
       <!-- Left of the title: whether it runs or waits in a queue, and the one way to set it going, as icons -->
       <div class="title-row">

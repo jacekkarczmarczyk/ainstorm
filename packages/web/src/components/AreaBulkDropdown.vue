@@ -98,11 +98,4 @@ function apply() {
 .swatch-label::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: hsl(var(--h) var(--chip-s) var(--chip-l)); }
 .foot { display: flex; justify-content: space-between; align-items: center; padding: 8px; border-top: 1px solid var(--line); }
 .empty { padding: 4px 6px; margin: 0; color: var(--muted); }
-/* On a phone it opens from the bottom of the screen, as the filter dropdowns do */
-@media (max-width: 760px) {
-  .pop {
-    position: fixed; z-index: 26; left: 0; right: 0; bottom: 0; top: auto; width: auto; max-height: 70vh; border-radius: 14px 14px 0 0;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-}
 </style>

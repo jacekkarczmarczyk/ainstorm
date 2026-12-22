@@ -8,13 +8,9 @@ import AppModal from './AppModal.vue';
 import BackupSettings from './BackupSettings.vue';
 
 // The gear opens the settings dialog: a side menu of sections, only the chosen one shown, so the dialog keeps its size
-const emit = defineEmits<{ closed: [] }>();
 const ui = useUiStore();
 const open = ref(false);
-function close() {
-  open.value = false;
-  emit('closed');
-}
+const close = () => { open.value = false; };
 const notifyDenied = ref(false);
 
 const SECTIONS = [
@@ -115,10 +111,4 @@ async function toggleNotifications(e: Event) {
 .field select { justify-self: start; }
 .field input { width: 100%; font-family: var(--f-mono); font-size: var(--fs-s); }
 .actions { display: flex; justify-content: flex-end; }
-/* Phones: the sections become tabs above the content */
-@media (max-width: 760px) {
-  .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: min(480px, 70vh); gap: 12px; }
-  .menu { display: flex; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 0 0 8px; }
-  .item { width: auto; white-space: nowrap; }
-}
 </style>

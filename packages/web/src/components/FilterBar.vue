@@ -53,8 +53,4 @@ const ownerCounts = computed(() => {
   width: 30px; height: 30px; display: inline-grid; place-items: center; cursor: pointer;
 }
 .clear:hover, .clear:focus-visible { border-color: var(--accent); background: var(--accent-soft); }
-@media (max-width: 760px) {
-  .search { flex: 1 1 100%; }
-  .search input { width: 100%; max-width: none; }
-}
 </style>

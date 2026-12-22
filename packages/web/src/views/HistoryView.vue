@@ -189,7 +189,7 @@ th.day {
 /* Like a row of the tree: id, type, title; the whole of it opens the task, without link styling */
 .open { margin-right: 6px; padding: 0; border: 0; background: none; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
 tbody tr:hover td { background: var(--row-hover); }
-/* Areas side by side, wrapping only on phones */
+/* Areas side by side */
 .meta { white-space: nowrap; }
 .meta > * + * { margin-left: 4px; }
 .commits { display: grid; justify-items: start; gap: 2px; }
@@ -200,15 +200,4 @@ tbody tr:hover td { background: var(--row-hover); }
 .text > span { margin-left: 6px; }
 .delivery.pending { color: var(--s-deferred); }
 .delivery.delivered { color: var(--s-done); }
-@media (max-width: 760px) {
-  thead { display: none; }
-  tr { display: grid; }
-  td { border-top: 0; padding: 2px 12px; }
-  tr > :first-child { border-top: 1px dashed var(--line); padding-top: 8px; }
-  tr.new-day > :first-child { border-top: 2px solid var(--line-strong); }
-  /* On phones the day is a heading line above its first row */
-  th.day { border-right: 0; }
-  .task { width: auto; }
-  .meta { white-space: normal; }
-}
 </style>

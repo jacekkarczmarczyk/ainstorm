@@ -5,7 +5,6 @@ import BulkActionBar from '../components/BulkActionBar.vue';
 import DetailPanel from '../components/DetailPanel.vue';
 import FilterBar from '../components/FilterBar.vue';
 import SessionStrip from '../components/SessionStrip.vue';
-import { useIsMobile } from '../composables/useMediaQuery.ts';
 import { useResizable } from '../composables/useResizable.ts';
 import { useSelection } from '../composables/useSelection.ts';
 import { useSessionFocus } from '../composables/useSessionFocus.ts';
@@ -16,7 +15,6 @@ import { useUiStore } from '../stores/ui.ts';
 // Everything under /s/<session> is limited to that session's tasks
 const ui = useUiStore();
 const map = useMapStore();
-const isMobile = useIsMobile();
 const { session, view, taskId } = useSelection();
 const focus = useSessionFocus();
 
@@ -24,10 +22,10 @@ watchEffect(() => { if (session.value) ui.projectKey = session.value.projectKey;
 const showFilters = computed(() => view.value === 'tree' || view.value === 'board');
 
 // Desktop: the task panel slides in over the view, under the session's header and toolbar, which stay usable. Its left
-// edge resizes it. (On phones App shows it as a sheet.)
+// edge resizes it.
 const area = ref<HTMLElement | null>(null);
 const resize = useResizable(area, computed({ get: () => ui.detailWidth, set: v => { ui.detailWidth = v; } }));
-const panel = computed(() => !isMobile.value && !ui.panelHidden && !!taskId.value && map.task(taskId.value) !== undefined);
+const panel = computed(() => !ui.panelHidden && !!taskId.value && map.task(taskId.value) !== undefined);
 </script>
 
 <template>
@@ -35,9 +33,9 @@ const panel = computed(() => !isMobile.value && !ui.panelHidden && !!taskId.valu
   <div v-if="session" class="workspace">
     <SessionStrip :session="session" class="ws-head" />
     <!-- Filters first, the views on the right -->
-    <div v-if="!isMobile || showFilters" class="ws-toolbar">
+    <div class="ws-toolbar">
       <FilterBar v-if="showFilters" />
-      <nav v-if="!isMobile" class="tabs" :aria-label="$t('header.views')">
+      <nav class="tabs" :aria-label="$t('header.views')">
         <template v-for="v in SESSION_VIEWS" :key="v">
           <!-- Focus is only useful when the project focus is in this session -->
           <span v-if="v === 'focus' && focus.disabledReason.value" class="tab disabled" aria-disabled="true" :title="focus.disabledReason.value">{{ $t(`views.${v}`) }}</span>
@@ -61,7 +59,7 @@ const panel = computed(() => !isMobile.value && !ui.panelHidden && !!taskId.valu
             @pointerdown="resize.onPointerDown" @pointermove="resize.onPointerMove" @pointerup="resize.onPointerUp"
             @pointercancel="resize.onPointerUp" @dblclick="resize.reset" @keydown="resize.onKeyDown"
           ></div>
-          <DetailPanel :mobile="false" />
+          <DetailPanel />
         </div>
       </Transition>
     </div>
@@ -119,9 +117,7 @@ const panel = computed(() => !isMobile.value && !ui.panelHidden && !!taskId.valu
 /* A column, so a view can take the height left (the board scrolls its columns on their own) */
 .ws-content { flex: 1; min-height: 0; overflow: auto; padding: 16px 28px 0; display: flex; flex-direction: column; gap: 12px; }
 .ws-content > * { min-width: 0; }
-@media (min-width: 761px) {
-  .ws-toolbar :deep(.search input) { width: 220px; }
-}
+.ws-toolbar :deep(.search input) { width: 220px; }
 /* Room under the last row, and the bulk bar sits on the bottom edge while it scrolls */
 .ws-content::after { content: ""; height: 12px; }
 .tabs { display: flex; gap: 2px; background: var(--sunk); padding: 2px; border-radius: 7px; margin-left: auto; }
@@ -133,12 +129,4 @@ const panel = computed(() => !isMobile.value && !ui.panelHidden && !!taskId.valu
 .tab.focus.active { color: var(--accent); }
 .tab.disabled { opacity: .45; cursor: not-allowed; }
 .missing { display: grid; gap: 8px; padding: 24px 28px; justify-items: start; }
-@media (max-width: 760px) {
-  .workspace { display: block; }
-  .ws-head { max-height: none; overflow: visible; padding: 12px 16px 10px; }
-  .ws-toolbar { padding: 8px 16px; }
-  .ws-main { display: block; }
-  .ws-content { overflow: visible; padding: 12px 16px 0; }
-  .missing { padding: 16px; }
-}
 </style>

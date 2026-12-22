@@ -2,7 +2,6 @@
 import { GripHorizontal, Send } from '@lucide/vue';
 import { onMounted, ref, useId } from 'vue';
 import { useDraggable } from '../composables/useDraggable.ts';
-import { useIsMobile } from '../composables/useMediaQuery.ts';
 
 /**
  * Modal window shared by all dialogs: visible frame, title bar to drag it, resizable from the corner,
@@ -14,7 +13,6 @@ const emit = defineEmits<{ close: [] }>();
 
 const titleId = useId();
 const root = ref<HTMLElement | null>(null);
-const isMobile = useIsMobile();
 const drag = useDraggable(root);
 const pressedOnBackdrop = ref(false);
 
@@ -30,18 +28,18 @@ defineExpose({ root });
   <div class="wrap" @keydown.esc="emit('close')" @pointerdown.self="pressedOnBackdrop = true" @click.self="closeFromBackdrop">
     <div
       ref="root" class="modal" :class="{ claude: tone === 'claude' }" role="dialog" aria-modal="true" :aria-labelledby="titleId"
-      :style="{ width: `min(${props.width ?? 600}px, 100%)`, ...(isMobile ? {} : { transform: `translate(${drag.offset.value.x}px, ${drag.offset.value.y}px)` }) }"
+      :style="{ width: `min(${props.width ?? 600}px, 100%)`, transform: `translate(${drag.offset.value.x}px, ${drag.offset.value.y}px)` }"
     >
       <div
-        class="titlebar" :class="{ movable: !isMobile }" :title="isMobile ? undefined : $t('dialog.moveHint')"
-        @pointerdown="!isMobile && drag.onPointerDown($event)" @pointermove="drag.onPointerMove" @pointerup="drag.onPointerUp" @pointercancel="drag.onPointerUp"
+        class="titlebar movable" :title="$t('dialog.moveHint')"
+        @pointerdown="drag.onPointerDown($event)" @pointermove="drag.onPointerMove" @pointerup="drag.onPointerUp" @pointercancel="drag.onPointerUp"
       >
         <span v-if="tone === 'claude'" class="tone-icon" aria-hidden="true"><Send :size="16" /></span>
         <div class="heading">
           <span v-if="tone === 'claude'" class="tone-label">{{ $t('dialog.toClaude') }}</span>
           <h2 :id="titleId">{{ title }}</h2>
         </div>
-        <GripHorizontal v-if="!isMobile" :size="18" class="grip" aria-hidden="true" />
+        <GripHorizontal :size="18" class="grip" aria-hidden="true" />
       </div>
       <div class="content"><slot /></div>
       <div v-if="$slots.footer" class="footer"><slot name="footer" /></div>

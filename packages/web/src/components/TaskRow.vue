@@ -124,14 +124,7 @@ const { session } = useSelection();
 .btn-run.pause { color: var(--s-deferred); opacity: 1; }
 /* Always visible but greyed out; full colour when the row is hovered, focused or selected */
 .row:hover .btn-run, .row:focus-within .btn-run, .row.selected .btn-run { opacity: 1; color: var(--s-in_progress); }
-@media (max-width: 760px) {
-  .row { grid-template-columns: 20px 16px minmax(0, 1fr) 26px; padding-left: calc(6px + var(--depth) * 14px); }
-  .name { grid-column: 3; }
-  .meta { grid-column: 3; justify-content: flex-start; }
-  .run-slot { grid-column: 4; grid-row: 1; }
-  .btn-run { opacity: 1; color: var(--s-in_progress); }
-}
-/* A narrow tree on a wide screen (sidebar and details panel open): badges go under the title, as on phones */
+/* A narrow tree (sidebar and details panel open): badges go under the title */
 @container rows (max-width: 820px) {
   .row { grid-template-columns: 20px 16px minmax(0, 1fr) 26px; row-gap: 4px; }
   .name { grid-column: 3; }

@@ -682,8 +682,7 @@ test('a "done when" criterion is ticked in the panel and sent to Claude, or Clau
   await expect(toast(page)).toContainText('Sent to Claude: check the criteria of PRJ-26');
 });
 
-test('Esc closes a dialog first, then the task panel', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'on phones the panel is a sheet closed by dragging or its Close button');
+test('Esc closes a dialog first, then the task panel', async ({ page }) => {
   await page.goto(`${SHOP}/tree/PRJ-1`);
   const panel = taskPanel(page);
   await expect(panel).toBeVisible();

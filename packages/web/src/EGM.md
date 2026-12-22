@@ -11,8 +11,8 @@ This directory holds the shell: bootstrap, routes, root component, i18n and smal
 - [stores/](./stores/EGM.md) - Pinia stores: `map` (snapshot and derived data), `ui`, `dialog`, `taskSelection`,
   `toasts`.
 - `components/`, `views/` - UI built on the stores, composables and api (no contract file). Views are the route
-  targets in `router.ts`; `App.vue` hosts `AppSidebar`, `AppRail`, `AppHeader`, `DetailPanel` (mobile sheet),
-  `BottomNav`, `ToastHost`, `ConfirmChangeDialog`; `SessionLayout.vue` hosts the desktop `DetailPanel`.
+  targets in `router.ts`; `App.vue` hosts `AppSidebar`, `AppRail`, `AppHeader`, `ToastHost`,
+  `ConfirmChangeDialog`; `SessionLayout.vue` hosts `DetailPanel`.
 - `styles/` - CSS tokens and base styles, imported once in `main.ts`.
 
 ## Interface
@@ -25,12 +25,12 @@ This directory holds the shell: bootstrap, routes, root component, i18n and smal
   `SessionLayout.vue`, empty child redirects to `tree`) with children `tree|board|focus|history` at
   `<view>/:taskId?`; any other path redirects to `/`.
 - `router.ts:SESSION_VIEWS`, `router.ts:SessionView` - the four session view names.
-- `App.vue` - root layout (an app shell: the window does not scroll on desktop, the sidebar, view and panel do):
-  sidebar of projects and sessions with the theme and settings pinned at its foot (docked on desktop; folded with
+- `App.vue` - root layout (an app shell: the window does not scroll, the sidebar, view and panel do):
+  sidebar of projects and sessions with the theme and settings pinned at its foot (docked; folded with
   `[` or its button to `AppRail`, a narrow rail with a show button and the settings, its column sliding between the
-  two widths, remembered as `sidebarHidden`; a drawer opened from `AppHeader` on mobile). There is no top bar on
-  desktop: `AppHeader` shows only on mobile and on the blocked screen. Also the blocked screen (`auth`/`offline`),
-  reconnecting banner, `RouterView`, the mobile task sheet, mobile bottom nav, toasts, confirm dialog.
+  two widths, remembered as `sidebarHidden`). There is no top bar: `AppHeader` shows only while the sidebar is not
+  (the blocked screen). Also the blocked screen (`auth`/`offline`), reconnecting banner, `RouterView`, toasts,
+  confirm dialog.
 - `views/SessionLayout.vue` - a session's header (`SessionStrip`: name, start date, progress, Resume / Continue /
   Archive / Add task) and toolbar (filters, then the views on the right) stay in place over the scrolling view. On
   desktop the task panel slides in over the view's right side, under the toolbar, without narrowing the view; its
@@ -68,7 +68,7 @@ This directory holds the shell: bootstrap, routes, root component, i18n and smal
   a different wait (compared by `waitKey`);
   `requestNotifications`, `waitKey`.
 - `useClipboard.ts:useClipboard` - copy with a toast; `copyPreview`.
-- `useMediaQuery.ts:useIsMobile` (`MOBILE_QUERY` `(max-width: 760px)`), `useResizable.ts:useResizable`,
+- `useResizable.ts:useResizable`,
   `useFormat.ts:useFormat`, `usePopover.ts:usePopover`, `useDraggable.ts:useDraggable` - presentation helpers.
 
 ## Invariants
@@ -77,14 +77,12 @@ This directory holds the shell: bootstrap, routes, root component, i18n and smal
   dynamically so it never ends up in the production bundle (`main.ts:createApi`).
 - Path params identify things (project, session, view, task); the query holds only filtering and paging
   (`router.ts` routes comment). Session params are unique id prefixes (`stores/map.ts:sessionParam`).
-- The details panel is shown only in a session view with an existing task selected, not while blocked, and on desktop
-  only when not hidden (`App.vue:showPanel` for the mobile sheet and Esc, `SessionLayout.vue:panel` for the desktop
-  panel).
+- The details panel is shown only in a session view with an existing task selected, not while blocked, and only
+  when not hidden (`App.vue:showPanel` for Esc, `SessionLayout.vue:panel` for the panel itself).
 - When signed out (`map.connection === 'auth'`) or the first load failed, the map is replaced by the sign-in / offline
   screen instead of showing stale data (`App.vue:blocked`).
 - The sidebar, like the map, is not shown while blocked (`App.vue:showSidebar`).
-- Esc closes the innermost layer: the confirm dialog, then the mobile navigation drawer (not while a dialog opened from
-  it, the settings, is open: that closes itself and the drawer), then the mobile sheet, then the desktop task panel; the panel stays when the key came from a field or a `[role="dialog"]`, `[role="menu"]` or
+- Esc closes the innermost layer: the confirm dialog, then the task panel; the panel stays when the key came from a field or a `[role="dialog"]`, `[role="menu"]` or
   `.dd-pop` is open (`App.vue:onKey`, `handledInPlace`).
 - Task markdown is untrusted: `renderMarkdown` sanitizes with DOMPurify, forbids `img`, `picture`, `video`, `audio`,
   `source`, `style` (the UI makes no requests outside the daemon, see [docs/security.md](../../../docs/security.md)),
@@ -99,7 +97,7 @@ This directory holds the shell: bootstrap, routes, root component, i18n and smal
 - `App.vue` sets `document.title` (session or project, plus the count of waiting sessions), toggles
   `data-theme` on `<html>`, and adds/removes a `window` `keydown` listener.
 - `App.vue` `onMounted` calls `map.load()` (network in production) and waits for it and `router.isReady()`, then
-  clamps `ui.detailWidth` and on mobile opens the sheet when the URL names a task. `App.vue` is also the only place
+  clamps `ui.detailWidth`. `App.vue` is also the only place
   that starts `useWaitNotifications()`.
 - `composables/useWaitNotifications.ts` creates `Notification`s and navigates on click;
   `requestNotifications` asks for permission.

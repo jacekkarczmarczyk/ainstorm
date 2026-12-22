@@ -32,9 +32,7 @@ export const enGB = {
   sidebar: {
     label: 'Projects and sessions', home: 'All projects', waiting: 'Waiting on you', projects: 'Projects',
     more: 'All {n} sessions', noSessions: 'No open sessions', expand: 'Show the sessions of {name}', collapse: 'Hide the sessions of {name}',
-    hide: 'Hide the sidebar', hideHint: 'Hide the sidebar ([)', show: 'Show the sidebar', showHint: 'Show the sidebar ([)',
-    open: 'Open the navigation', close: 'Close the navigation',
-  },
+    hide: 'Hide the sidebar', hideHint: 'Hide the sidebar ([)', show: 'Show the sidebar', showHint: 'Show the sidebar ([)',  },
   filter: {
     search: 'Search by number, title or description…', searchLabel: 'Search tasks',
     clearAll: 'Clear filters', find: 'Find…', help: 'Click once to show only these, twice to hide them, a third time to clear.',
@@ -56,7 +54,7 @@ export const enGB = {
     idleSelf: 'Last worked on in {session}, which is between turns', idleInside: 'Last worked on inside: {task} ({session}, between turns)',
   },
   detail: {
-    label: 'Task details', pick: 'Pick a task to see its details.', hide: 'Hide', close: 'Close', run: 'Run', queue: 'Add to the session’s queue', pause: 'Pause', resume: 'Resume', spinoff: 'Run in new session',
+    label: 'Task details', pick: 'Pick a task to see its details.', hide: 'Hide', run: 'Run', queue: 'Add to the session’s queue', pause: 'Pause', resume: 'Resume', spinoff: 'Run in new session',
     setFocus: 'Set as project focus', isFocus: 'Project focus', clearFocus: 'Clear project focus',
     clearFocusTitle: 'Clear the project focus?', clearFocusText: '{id} stops being the focus of {project}. The project will have no focus until you set one.', showMore: 'Show full description', showLess: 'Show less',
     owner: 'Owner', ownerMe: 'You ({ask})', ownerMeNoAsk: 'You', ownerClaude: 'Claude', ownerClaudeProposal: 'Claude, proposal first (then your decision)', project: 'Project', areas: 'Areas', branch: 'Branch', plan: 'Plan',

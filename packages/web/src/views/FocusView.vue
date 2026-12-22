@@ -179,11 +179,8 @@ h2 { margin: 0; font-size: var(--fs-xxl); line-height: 1.25; text-wrap: balance;
   border-radius: var(--r); padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center;
 }
 .alert p { margin: 0; flex: 1 1 280px; }
-/* Two cards side by side at most, so their lists keep a readable width; one column on phones */
+/* Two cards side by side at most, so their lists keep a readable width */
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
-@media (max-width: 760px) {
-  .grid { grid-template-columns: minmax(0, 1fr); }
-}
 .grid h3 { margin: 0 0 6px; font-size: var(--fs-base); display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
 .level-progress { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
 .mini { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }

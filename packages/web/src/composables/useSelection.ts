@@ -4,7 +4,6 @@ import { useRoute, useRouter } from 'vue-router';
 import type { SessionView } from '../router.ts';
 import { useMapStore } from '../stores/map.ts';
 import { useUiStore } from '../stores/ui.ts';
-import { useIsMobile } from './useMediaQuery.ts';
 
 const param = (value: unknown) => (typeof value === 'string' && value !== '' ? value : null);
 
@@ -21,7 +20,6 @@ export function useSelection() {
   const router = useRouter();
   const map = useMapStore();
   const ui = useUiStore();
-  const isMobile = useIsMobile();
 
   const session = computed(() => map.resolveSession(param(route.params.sessionId)));
   const taskId = computed(() => param(route.params.taskId));
@@ -29,7 +27,6 @@ export function useSelection() {
 
   function openPanel() {
     ui.panelHidden = false;
-    if (isMobile.value) ui.sheetOpen = true;
   }
 
   /** Select a task in the current session view (or in the given view of its session). */

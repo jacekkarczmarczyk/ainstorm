@@ -96,12 +96,10 @@ const adding = ref(false);
 /* The layout around it sets its padding: it is the fixed header of the session's views */
 .strip { display: grid; gap: 8px; align-content: start; container: strip / inline-size; }
 .actions { display: inline-flex; flex-wrap: wrap; gap: 6px; }
-@media (min-width: 761px) {
-  @container strip (max-width: 860px) {
-    /* Icon only: square buttons */
-    .actions .btn { position: relative; width: 28px; height: 28px; padding: 0; display: inline-grid; place-items: center; }
-    .btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  }
+@container strip (max-width: 860px) {
+  /* Icon only: square buttons */
+  .actions .btn { position: relative; width: 28px; height: 28px; padding: 0; display: inline-grid; place-items: center; }
+  .btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 .line { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
 .name { display: grid; gap: 2px; min-width: 0; }

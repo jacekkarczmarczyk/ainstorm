@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { isClosed, listSessions, needsUser, sessionStatusKey, type Session } from '@ainstorm/core';
-import { Archive, ChevronRight, Contrast, LayoutGrid, PanelLeftClose, X } from '@lucide/vue';
+import { Archive, ChevronRight, Contrast, LayoutGrid, PanelLeftClose } from '@lucide/vue';
 import { computed } from 'vue';
 import { useTaskActions } from '../composables/useTaskActions.ts';
 import { type RouteLocationRaw, useRoute } from 'vue-router';
@@ -12,9 +12,8 @@ import { useUiStore } from '../stores/ui.ts';
 import SettingsMenu from './SettingsMenu.vue';
 
 // The app's navigation, always at hand on the left: the start page, the sessions waiting on the user anywhere, and
-// every project with its open sessions; the theme and the settings are pinned at its foot. On phones it is a drawer.
-defineProps<{ drawer: boolean }>();
-const emit = defineEmits<{ close: []; hide: [] }>();
+// every project with its open sessions; the theme and the settings are pinned at its foot.
+const emit = defineEmits<{ hide: [] }>();
 const map = useMapStore();
 const ui = useUiStore();
 const route = useRoute();
@@ -77,15 +76,14 @@ const projectName = (key: string) => map.project(key)?.name ?? key;
 </script>
 
 <template>
-  <nav class="sidebar" :class="{ drawer }" :aria-label="$t('sidebar.label')">
+  <nav class="sidebar" :aria-label="$t('sidebar.label')">
     <div class="sb-brand">
-      <RouterLink :to="{ name: 'home' }" class="sb-logo" @click="emit('close')">{{ $t('app.name') }}</RouterLink>
-      <button v-if="drawer" type="button" class="sb-icon" :aria-label="$t('sidebar.close')" @click="emit('close')"><X :size="16" aria-hidden="true" /></button>
-      <button v-else type="button" class="sb-icon" :aria-label="$t('sidebar.hide')" :title="$t('sidebar.hideHint')" @click="emit('hide')"><PanelLeftClose :size="16" aria-hidden="true" /></button>
+      <RouterLink :to="{ name: 'home' }" class="sb-logo">{{ $t('app.name') }}</RouterLink>
+      <button type="button" class="sb-icon" :aria-label="$t('sidebar.hide')" :title="$t('sidebar.hideHint')" @click="emit('hide')"><PanelLeftClose :size="16" aria-hidden="true" /></button>
     </div>
 
     <div class="sb-scroll">
-      <RouterLink :to="{ name: 'home' }" class="sb-item sb-home" exact-active-class="here" @click="emit('close')">
+      <RouterLink :to="{ name: 'home' }" class="sb-item sb-home" exact-active-class="here">
         <LayoutGrid :size="15" aria-hidden="true" /><span class="sb-text">{{ $t('sidebar.home') }}</span>
       </RouterLink>
 
@@ -96,7 +94,7 @@ const projectName = (key: string) => map.project(key)?.name ?? key;
         </h2>
         <ul>
           <li v-for="s in map.waitingSessions" :key="s.id">
-            <RouterLink :to="waitingTarget(s)" class="sb-item sb-session" :class="{ here: session?.id === s.id }" @click="emit('close')">
+            <RouterLink :to="waitingTarget(s)" class="sb-item sb-session" :class="{ here: session?.id === s.id }">
               <span class="sb-key">{{ s.projectKey }}</span><span class="sb-text">{{ s.title }}</span>
             </RouterLink>
           </li>
@@ -116,7 +114,7 @@ const projectName = (key: string) => map.project(key)?.name ?? key;
               <RouterLink
                 :to="{ name: 'project', params: { projectKey: p.project.key } }" class="sb-item sb-proj"
                 :class="{ here: route.name === 'project' && currentProject === p.project.key, current: currentProject === p.project.key }"
-                :title="projectName(p.project.key)" @click="emit('close')"
+                :title="projectName(p.project.key)"
               >
                 <span class="sb-key">{{ p.project.key }}</span><span class="sb-text">{{ p.project.name }}</span>
                 <span v-if="p.waiting" class="sb-count you" :title="$t('header.waitingOnYou', p.waiting)">{{ p.waiting }}</span>
@@ -126,7 +124,7 @@ const projectName = (key: string) => map.project(key)?.name ?? key;
               <li v-for="{ session: s, depth } in p.rows.slice(0, SESSIONS_SHOWN)" :key="s.id" class="sb-row" :style="{ '--depth': depth }">
                 <RouterLink
                   :to="sessionTarget(s)" class="sb-item sb-session" :class="[`ses-${sessionStatusKey(s)}`, { here: session?.id === s.id }]"
-                  :title="`${s.title} · ${$t(`sessionStatus.${sessionStatusKey(s)}`)}`" @click="emit('close')"
+                  :title="`${s.title} · ${$t(`sessionStatus.${sessionStatusKey(s)}`)}`"
                 >
                   <span class="ses-dot" aria-hidden="true"></span>
                   <span class="sb-text">{{ s.title }}</span>
@@ -139,7 +137,7 @@ const projectName = (key: string) => map.project(key)?.name ?? key;
                 ><Archive :size="13" aria-hidden="true" /></button>
               </li>
               <li v-if="p.rows.length > SESSIONS_SHOWN">
-                <RouterLink :to="{ name: 'project', params: { projectKey: p.project.key } }" class="sb-item sb-more" @click="emit('close')">
+                <RouterLink :to="{ name: 'project', params: { projectKey: p.project.key } }" class="sb-item sb-more">
                   {{ $t('sidebar.more', { n: p.sessions.length }) }}
                 </RouterLink>
               </li>
@@ -154,8 +152,7 @@ const projectName = (key: string) => map.project(key)?.name ?? key;
       <button type="button" class="sb-item sb-theme" :aria-label="$t('header.themeLabel', { theme: $t(`header.theme.${ui.theme}`) })" @click="ui.cycleTheme()">
         <Contrast :size="15" aria-hidden="true" /><span class="sb-text">{{ $t(`header.theme.${ui.theme}`) }}</span>
       </button>
-      <!-- In the phone's drawer, leaving the settings goes back to the page, not to the drawer -->
-      <SettingsMenu @closed="emit('close')" />
+      <SettingsMenu />
     </div>
   </nav>
 </template>

@@ -154,8 +154,4 @@ function onKey(e: KeyboardEvent) {
 .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hint { font-size: var(--fs-xs); color: var(--muted); }
 .empty { margin: 0; padding: 4px 6px; color: var(--muted); }
-@media (max-width: 760px) {
-  .trigger { max-width: 46vw; }
-  .pop { position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: auto !important; max-width: none; max-height: 70vh; border-radius: 14px 14px 0 0; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
-}
 </style>
