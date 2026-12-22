@@ -43,6 +43,7 @@ export const en: PromptPhrases = {
   transferInOutro: 'Take them over, but do not start any of them and do not queue them: wait until I ask.',
   transferOut: 'In the ainstorm map I moved these tasks from this session to session {to}:',
   transferOutOutro: 'Do not work on them any more: that session takes them over. If they are in the plan, remove them from it.',
+  spinOff: 'Work in this session only on {task} (from session {session}). Read it (task_get), set it as running (session_set_running) and keep the map up to date as you go. Create new tasks that follow from this task as its subtasks; for unrelated ones, ask me whether to add them to session {session}.',
   decideYes: 'My decision on {task}: yes. It is recorded in the task and the task is closed. Act on it; work that waits for this decision can go ahead.',
   decideNo: 'My decision on {task}: no. It is recorded in the task and the task is dropped. Do not go ahead with it; if work depends on it, ask me how to continue.',
   decideAnswer: 'My decision on {task}:\n> {answer}\nIt is recorded in the task and the task is closed. Act on it; work that waits for this decision can go ahead.',

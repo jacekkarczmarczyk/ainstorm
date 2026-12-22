@@ -75,7 +75,9 @@ export function useTaskActions() {
       : [...new Map((spec.tasks ?? [spec.task]).flatMap(targetsFor).map(s => [s.id, s])).values()]);
     if (sessions.length === 0) {
       const text = buildPrompt(spec.prompt, changeId, { sessionId: null, projectName: projectName(spec.task) }, ui.promptLanguage);
-      return [{ session: null, text: spec.copyNow && spec.pasteHint === undefined ? newSessionCommand(text) : text }];
+      // A command that starts a session goes to the project folder, with the plugin folder while the plugin is not installed
+      const place = { projectPath: map.project(spec.task.projectKey)?.paths[0] ?? null, pluginDir: ui.pluginDir };
+      return [{ session: null, text: spec.copyNow && spec.pasteHint === undefined ? newSessionCommand(text, 'posix', place) : text }];
     }
     return sessions.map(session => ({ session, text: buildPrompt(spec.prompt, changeId, { sessionId: session.id, projectName: projectName(spec.task) }, ui.promptLanguage) }));
   }
@@ -264,6 +266,20 @@ export function useTaskActions() {
       title: t(next ? 'dialog.runNextTitle' : `dialog.${request}Title`, { id: task.id }), confirmLabel: t('dialog.copyAndRecord'),
       doneText: target ? t('toast.runCopied', { session: target.title }) : t('toast.newSessionCopied', { id: task.id }),
       copyNow: true, session: target,
+    });
+  }
+
+  /**
+   * Run in a new session, a spinoff of the given one (also while a session works on the task): a command that starts a
+   * new Claude session in the project folder with the prompt; the map only records the request.
+   */
+  function spinoff(task: Task, from: Session) {
+    return perform({
+      action: 'run', task, prompt: { kind: 'spinOff', task, from },
+      command: () => ({ type: 'requestSpinoff', taskId: task.id, sessionId: from.id }),
+      title: t('dialog.spinoffTitle', { id: task.id }), confirmLabel: t('dialog.copyAndRecord'),
+      doneText: t('toast.spinoffCopied', { id: task.id }),
+      copyNow: true, session: null,
     });
   }
 
@@ -496,5 +512,5 @@ export function useTaskActions() {
     toasts.show(t(on ? 'toast.addedToSession' : 'toast.takenOutOfSession', { id: task.id, session: session.title }), undoAction(changeId));
   }
 
-  return { targetsFor, createTask, setTaskSession, editTask, setStatus, toggleDone, onStatusInput, remove, drop, promote, move, answer, recheck, decide, setCommitMessage, setStatusMany, setTypeMany, setAreaMany, moveMany, transferMany, transferWarnings, runMany, requestIssue, markCriteria, checkCriteria, requestSession, setFocus, clearFocus, setSessionArchived };
+  return { targetsFor, createTask, setTaskSession, editTask, setStatus, toggleDone, onStatusInput, remove, drop, promote, move, answer, recheck, decide, setCommitMessage, setStatusMany, setTypeMany, setAreaMany, moveMany, transferMany, transferWarnings, runMany, requestIssue, markCriteria, checkCriteria, requestSession, spinoff, setFocus, clearFocus, setSessionArchived };
 }

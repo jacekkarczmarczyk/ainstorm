@@ -43,6 +43,7 @@ export const it: PromptPhrases = {
   transferInOutro: 'Prendili in carico, ma non iniziarne nessuno e non metterli in coda: aspetta che te lo chieda.',
   transferOut: 'Nella mappa di ainstorm ho spostato questi compiti da questa sessione alla sessione {to}:',
   transferOutOutro: 'Non lavorarci più: li prende in carico quella sessione. Se sono nel piano, toglili.',
+  spinOff: 'In questa sessione lavora solo su {task} (dalla sessione {session}). Leggila (task_get), impostala come in corso (session_set_running) e tieni la mappa aggiornata. Crea come sottocompiti i nuovi compiti che ne derivano; per quelli non correlati chiedimi se aggiungerli alla sessione {session}.',
   decideYes: 'La mia decisione su {task}: sì. È registrata nel compito e il compito è chiuso. Agisci di conseguenza; il lavoro che aspetta questa decisione può andare avanti.',
   decideNo: 'La mia decisione su {task}: no. È registrata nel compito e il compito è abbandonato. Non procedere; se del lavoro dipende da questo, chiedimi come continuare.',
   decideAnswer: 'La mia decisione su {task}:\n> {answer}\nÈ registrata nel compito e il compito è chiuso. Agisci di conseguenza; il lavoro che aspetta questa decisione può andare avanti.',

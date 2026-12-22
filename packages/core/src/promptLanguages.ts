@@ -71,6 +71,8 @@ export interface PromptPhrases {
   /** Tasks moved from this session to {to} */
   transferOut: string;
   transferOutOutro: string;
+  /** The prompt starting a task in a new session, a spinoff of {session}; {task} is its reference */
+  spinOff: string;
   decideYes: string;
   decideNo: string;
   /** The user's own answer to a decision, quoted */

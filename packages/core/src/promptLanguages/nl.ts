@@ -43,6 +43,7 @@ export const nl: PromptPhrases = {
   transferInOutro: 'Neem ze over, maar begin aan geen ervan en zet ze niet in een wachtrij: wacht tot ik het vraag.',
   transferOut: 'In de ainstorm-kaart heb ik deze taken van deze sessie naar sessie {to} verplaatst:',
   transferOutOutro: 'Werk er niet meer aan: die sessie neemt ze over. Als ze in het plan staan, haal ze eruit.',
+  spinOff: 'Werk in deze sessie alleen aan {task} (uit sessie {session}). Lees het (task_get), zet het als lopend (session_set_running) en houd de kaart bij. Nieuwe taken die hieruit voortkomen maak je als subtaken aan; vraag me bij niet-gerelateerde of ze aan sessie {session} moeten worden toegevoegd.',
   decideYes: 'Mijn besluit over {task}: ja. Het staat in de taak en de taak is gesloten. Handel ernaar; werk dat op dit besluit wacht, kan verder.',
   decideNo: 'Mijn besluit over {task}: nee. Het staat in de taak en de taak is geschrapt. Ga er niet mee verder; als er werk van afhangt, vraag me hoe verder.',
   decideAnswer: 'Mijn besluit over {task}:\n> {answer}\nHet staat in de taak en de taak is gesloten. Handel ernaar; werk dat op dit besluit wacht, kan verder.',

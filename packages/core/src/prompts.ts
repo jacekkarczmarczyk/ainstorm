@@ -49,6 +49,8 @@ export type PromptKind =
   | { kind: 'run'; task: Task }
   /** Run sent to a session busy with another task: it takes this one up next */
   | { kind: 'runNext'; task: Task }
+  /** Start the task in a new session (a spinoff of `from`); pasted into a new session, no header session */
+  | { kind: 'spinOff'; task: Task; from: Session }
   | { kind: 'pause'; task: Task }
   | { kind: 'goAhead'; task: Task }
   | { kind: 'focus'; task: Task }
@@ -97,6 +99,7 @@ function render(p: PromptKind, l: PromptPhrases, ref: (t: Task) => string, q: (s
     case 'drop': return fill(l.dropped, { task: ref(p.task), from: s[p.from] });
     case 'run': return fill(l.run, { task: ref(p.task) });
     case 'runNext': return fill(l.runNext, { task: ref(p.task) });
+    case 'spinOff': return fill(l.spinOff, { task: ref(p.task), session: `${l.quotes[0]}${quoteSafe(p.from.title, 100)}${l.quotes[1]}` });
     case 'pause': return fill(l.pause, { task: ref(p.task) });
     case 'goAhead': return fill(l.goAhead, { task: ref(p.task) });
     case 'focus': return fill(l.focus, { task: ref(p.task) });
@@ -191,8 +194,20 @@ export function resumeCommand(sessionId: string, projectPath: string | null, plu
   return `${cd}claude --resume ${sessionId}${plugin}`;
 }
 
-/** Shell command that starts a new Claude session with the prompt (POSIX and PowerShell quoting). */
-export function newSessionCommand(prompt: string, shell: 'posix' | 'powershell' = 'posix'): string {
-  if (shell === 'powershell') return `claude '${prompt.replace(/'/g, "''")}'`;
-  return `claude '${prompt.replace(/'/g, `'\\''`)}'`;
+/**
+ * Shell command that starts a new Claude session with the prompt (POSIX and PowerShell quoting). With a project path,
+ * it starts in that folder (`cd`), with the plugin folder while the plugin is not installed, like `resumeCommand`.
+ */
+export function newSessionCommand(
+  prompt: string, shell: 'posix' | 'powershell' = 'posix', place?: { projectPath: string | null; pluginDir: string },
+): string {
+  const quote = (s: string) => (/^[\w./:-]*$/.test(s) ? s : `'${s.replace(/'/g, `'\\''`)}'`);
+  const arg = (path: string) => {
+    const p = path.replace(/\\/g, '/');
+    return p.startsWith('~/') ? `~/${quote(p.slice(2))}` : quote(p);
+  };
+  const cd = place?.projectPath ? `cd ${arg(place.projectPath)} && ` : '';
+  const plugin = place?.pluginDir.trim() ? ` --plugin-dir ${arg(place.pluginDir.trim())}` : '';
+  if (shell === 'powershell') return `claude${plugin} '${prompt.replace(/'/g, "''")}'`;
+  return `${cd}claude${plugin} '${prompt.replace(/'/g, `'\\''`)}'`;
 }

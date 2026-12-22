@@ -93,10 +93,10 @@ export class Daemon {
   }
 
   /** UserPromptSubmit: block a copied prompt meant for another session, or already delivered; cwd is the session's folder. */
-  checkPrompt(sessionId: string, prompt: string, cwd?: string): string | null {
-    const { block, record } = checkPrompt(this.engine, sessionId, prompt, cwd ? { cwd, paths: PATH_OPTIONS } : undefined);
-    if (block === null) this.commit(record);
-    return block;
+  checkPrompt(sessionId: string, prompt: string, cwd?: string): { block: string | null; spinoff: boolean } {
+    const check = checkPrompt(this.engine, sessionId, prompt, cwd ? { cwd, paths: PATH_OPTIONS } : undefined);
+    if (check.block === null) this.commit(check.record);
+    return { block: check.block, spinoff: check.block === null && check.spinoff === true };
   }
 
   subscribe(listener: (snapshot: MapSnapshot) => void): () => void {

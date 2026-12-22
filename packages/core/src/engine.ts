@@ -6,7 +6,7 @@ import {
 import { splitCommit, withCommit } from './commitMessage.ts';
 import { issueNumber } from './github.ts';
 import { nextTaskId, projectAreas } from './sessionOps.ts';
-import { continuedIn, currentSessionId, isSessionOpen, pendingTransferText, targetSessions, transferTask, transferText } from './sessions.ts';
+import { continuedIn, currentSessionId, isSessionOpen, pendingSpinoffText, pendingTransferText, targetSessions, transferTask, transferText } from './sessions.ts';
 import { openQuestions } from './status.ts';
 import { shortId } from './text.ts';
 import { buildTaskIndex, descendants, wouldCreateParentCycle } from './tree.ts';
@@ -37,6 +37,11 @@ export const UserCommand = z.discriminatedUnion('type', [
   }),
   /** Run, Pause and Go ahead are prompts the user pastes; only recorded */
   z.object({ type: z.literal('requestSession'), request: z.enum(['run', 'pause', 'goAhead']), taskId: TaskId, sessionId: SessionId.nullable() }),
+  /**
+   * Start a task in a new session, a spinoff of the given one: only recorded; the copied prompt is pasted into a new
+   * session of the project, which checkPrompt then registers as the spinoff and adds to the task
+   */
+  z.object({ type: z.literal('requestSpinoff'), taskId: TaskId, sessionId: SessionId }),
   /** Ask the session whether an open question still applies; only recorded, the session answers or closes it */
   z.object({ type: z.literal('recheckQuestion'), taskId: TaskId, questionId: z.string().min(1).max(100), notify: z.boolean() }),
   /** The user's decision on their own task (without a question): yes closes it as done, no drops it; both are recorded */
@@ -280,6 +285,15 @@ export class MapEngine {
         return this.change(id, actor, [], [], null, log => {
           const type: EventType = command.request === 'pause' ? 'pause' : 'run';
           log({ taskId: command.taskId, type, text: command.request, delivery: { state: 'copied', sessionIds: command.sessionId ? [command.sessionId] : [] } });
+        });
+      }
+      case 'requestSpinoff': {
+        const t = this.task(command.taskId);
+        const from = this.session(command.sessionId);
+        if (t.projectKey !== from.projectKey) throw new EngineError(`${t.id} belongs to another project`, 'invalid');
+        if (isClosed(t.status)) throw new EngineError(`${t.id} is closed, so there is nothing to start`, 'invalid');
+        return this.change(id, actor, [], [], null, log => {
+          log({ taskId: t.id, type: 'session', text: pendingSpinoffText(from), delivery: { state: 'copied', sessionIds: [from.id] } });
         });
       }
       case 'setCommitMessage': {

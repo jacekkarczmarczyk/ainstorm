@@ -48,6 +48,7 @@ export const enGB = {
     markDone: 'Mark {id} as done', select: 'Select {id}', changeStatus: 'Status of {id}', waitsForLabel: 'waits for', focus: 'focus',
     proposal: 'Claude · proposal', proposalHelp: 'Claude presents an opinion and options first; then it becomes your decision.',
     run: 'Run {id} in a Claude session', queue: 'Queue {id}: the session takes it up after its current task', pause: 'Pause the session',
+    spinoff: 'Run {id} in a new session',
   },
   run: {
     self: 'Claude is working on this ({session})', inside: 'Claude is working inside: {task} ({session})',
@@ -55,7 +56,7 @@ export const enGB = {
     idleSelf: 'Last worked on in {session}, which is between turns', idleInside: 'Last worked on inside: {task} ({session}, between turns)',
   },
   detail: {
-    label: 'Task details', pick: 'Pick a task to see its details.', hide: 'Hide', close: 'Close', run: 'Run', queue: 'Add to the session’s queue', pause: 'Pause', resume: 'Resume',
+    label: 'Task details', pick: 'Pick a task to see its details.', hide: 'Hide', close: 'Close', run: 'Run', queue: 'Add to the session’s queue', pause: 'Pause', resume: 'Resume', spinoff: 'Run in new session',
     setFocus: 'Set as project focus', isFocus: 'Project focus', clearFocus: 'Clear project focus',
     clearFocusTitle: 'Clear the project focus?', clearFocusText: '{id} stops being the focus of {project}. The project will have no focus until you set one.', showMore: 'Show full description', showLess: 'Show less',
     owner: 'Owner', ownerMe: 'You ({ask})', ownerMeNoAsk: 'You', ownerClaude: 'Claude', ownerClaudeProposal: 'Claude, proposal first (then your decision)', project: 'Project', areas: 'Areas', branch: 'Branch', plan: 'Plan',
@@ -228,7 +229,8 @@ export const enGB = {
     promoted: '{id} is back in the plan.', archived: 'Session {session} archived.', restored: 'Session {session} restored.',
     addedToSession: '{id} added to {session}.', takenOutOfSession: '{id} taken out of {session}.',
     runCopied: 'Prompt for {session} copied. Paste it into that session; only the request is recorded until then.',
-    newSessionCopied: 'No open session works on {id}. A command that starts one is copied; only the request is recorded.',
+    spinoffCopied: 'A command that starts {id} in a new session is copied; run it in a terminal. Only the request is recorded until the new session starts.',
+    newSessionCopied:'No open session works on {id}. A command that starts one is copied; only the request is recorded.',
     filtersCleared: 'Filters cleared so that {id} is visible.', failed: 'That did not work: {error}',
   },
   unusual: {
@@ -240,7 +242,7 @@ export const enGB = {
   },
   dialog: {
     deleteTitle: 'Delete {id}?', dropTitle: 'Drop {id}?', statusTitle: '{id}: {from} → {to}?', promoteTitle: 'Move {id} into the plan?',
-    answerTitle: 'Send your answer for {id}?', runTitle: 'Ask Claude to work on {id}?', runNextTitle: 'Ask Claude to take up {id} after its current task?', pauseTitle: 'Ask Claude to pause {id}?',
+    spinoffTitle: 'Run {id} in a new session?', answerTitle: 'Send your answer for {id}?', runTitle: 'Ask Claude to work on {id}?', runNextTitle: 'Ask Claude to take up {id} after its current task?', pauseTitle: 'Ask Claude to pause {id}?',
     goAheadTitle: 'Approve and let Claude start {id}?', copyAndRecord: 'Copy and record', promptLabel: 'Prompt for {session}',
     pasteInto: 'This is not sent automatically: the button copies the prompt, then paste it into the session „{session}” in its terminal.',
     pasteNewSession: 'No open session works on this task: the button copies a command that starts a new session; run it in the project folder.',

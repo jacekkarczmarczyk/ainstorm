@@ -155,4 +155,17 @@ describe('newSessionCommand', () => {
     expect(newSessionCommand("it's")).toBe(`claude 'it'\\''s'`);
     expect(newSessionCommand("it's", 'powershell')).toBe(`claude 'it''s'`);
   });
+
+  it('starts in the project folder, with the plugin folder when set', () => {
+    expect(newSessionCommand('go', 'posix', { projectPath: 'C:\\Dev\\my app', pluginDir: '' })).toBe(`cd 'C:/Dev/my app' && claude 'go'`);
+    expect(newSessionCommand('go', 'posix', { projectPath: '~/dev/x', pluginDir: '~/p/plugin' })).toBe(`cd ~/dev/x && claude --plugin-dir ~/p/plugin 'go'`);
+    expect(newSessionCommand('go', 'posix', { projectPath: null, pluginDir: '' })).toBe(`claude 'go'`);
+  });
+
+  it('names the task and the session of a spinoff, in the project-wide header', () => {
+    const from = makeSession({ id: sessionId, title: 'Parent' });
+    const text = buildPrompt({ kind: 'spinOff', task: makeTask('PRJ-22', { title: 'Do it' }), from }, 8, { sessionId: null, projectName: 'shop' });
+    expect(parseHeader(text)).toEqual({ changeId: 8, sessionShort: null, projectName: 'shop' });
+    expect(text).toContain('PRJ-22 “Do it” (from session “Parent”)');
+  });
 });

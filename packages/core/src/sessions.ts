@@ -14,6 +14,11 @@ export const transferText = (from: Session, to: Session) => `${TRANSFERRED}„${
 /** The user moved the task from one session to another (as opposed to adding it to one or taking it out of one) */
 export const isTransfer = (e: Pick<MapEvent, 'type' | 'text' | 'actor'>) => e.type === 'session' && e.actor === 'user' && e.text.startsWith(TRANSFERRED);
 
+/** A task started in a new session (a spinoff of the session named in the text), until its prompt is pasted */
+const PENDING_SPINOFF = 'spinoff of ';
+export const pendingSpinoffText = (from: Session) => `${PENDING_SPINOFF}„${from.title}”`;
+export const isSpinoffRequest = (e: Pick<MapEvent, 'type' | 'text'>) => e.type === 'session' && e.text.startsWith(PENDING_SPINOFF);
+
 /** The task leaves one session for another (it may already be in that one) */
 export function transferTask(t: Task, fromId: string, toId: string) {
   t.sessionIds = [...t.sessionIds.filter(x => x !== fromId && x !== toId), toId];

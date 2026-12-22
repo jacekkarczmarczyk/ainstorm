@@ -51,6 +51,7 @@ export function makeSession(overrides: Partial<Session> = {}): Session {
     compactions: 0,
     continuedFrom: null,
     claudeTitle: null,
+    spawnedFrom: null,
     ...overrides,
   };
 }

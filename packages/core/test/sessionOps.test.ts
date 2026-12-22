@@ -539,3 +539,68 @@ describe('moving tasks to another session', () => {
     expect(engine.state.sessions.some(s => s.id === S2)).toBe(false);
   });
 });
+
+describe('spinoff of a task into a new session', () => {
+  const place = { cwd: 'C:/Users/me/dev/shop/shop', paths: HOME };
+
+  function asked() {
+    const { engine, op } = setup();
+    op(S1, { op: 'updateTask', taskId: 'PRJ-1', title: 'Jeden' });
+    const { changeId } = engine.execute({ type: 'requestSpinoff', taskId: 'PRJ-1', sessionId: S1 });
+    const prompt = buildPrompt({ kind: 'spinOff', task: engine.task('PRJ-1'), from: engine.session(S1) }, changeId, { sessionId: null, projectName: 'shop' });
+    return { engine, op, changeId, prompt };
+  }
+
+  it('registers the pasting session as a spinoff of the asking one, on the task, with the task running', () => {
+    const { engine, prompt } = asked();
+    expect(checkPrompt(engine, S2, prompt, place)).toMatchObject({ block: null, spinoff: true });
+    expect(engine.session(S2)).toMatchObject({ projectKey: 'PRJ', spawnedFrom: S1, runningTaskId: 'PRJ-1' });
+    expect(engine.task('PRJ-1').sessionIds).toEqual([S1, S2]);
+    // Nothing more to tell either session
+    expect(takeDeliveries(engine, S2).events).toHaveLength(0);
+    expect(takeDeliveries(engine, S1).events).toHaveLength(0);
+  });
+
+  it('refuses it in the asking session, in another project or no project, a second time, and in another session once taken', () => {
+    const { engine, prompt } = asked();
+    expect(checkPrompt(engine, S1, prompt, place).block).toMatch(/starts a new session/);
+    expect(checkPrompt(engine, S2, prompt, { cwd: 'C:/Users/me/dev/pp', paths: HOME }).block).toMatch(/works in pp/);
+    expect(checkPrompt(engine, S2, prompt, { cwd: '/tmp/elsewhere', paths: HOME }).block).toMatch(/belongs to no project/);
+    expect(engine.state.sessions.some(s => s.id === S2)).toBe(false);
+    expect(checkPrompt(engine, S2, prompt, place).block).toBeNull();
+    expect(checkPrompt(engine, S2, prompt, place).block).toMatch(/already delivered/);
+    expect(checkPrompt(engine, S3, prompt, place).block).toMatch(/already taken by session/);
+  });
+
+  it('refuses a prompt undone before it was pasted, and a closed task', () => {
+    const { engine, op, prompt, changeId } = asked();
+    engine.revert(changeId);
+    expect(checkPrompt(engine, S2, prompt, place).block).toMatch(/was undone/);
+    op(S1, { op: 'updateTask', taskId: 'PRJ-1', status: 'done' });
+    expect(() => engine.execute({ type: 'requestSpinoff', taskId: 'PRJ-1', sessionId: S1 })).toThrow(/closed/);
+  });
+
+  it('archives itself when it ends with all its tasks closed, and only then', () => {
+    const { engine, op, prompt } = asked();
+    checkPrompt(engine, S2, prompt, place);
+    op(S2, { op: 'end' });
+    expect(engine.session(S2).archivedAt).toBeNull();
+    op(S2, { op: 'start', cwd: place.cwd, source: 'resume' });
+    op(S2, { op: 'updateTask', taskId: 'PRJ-1', status: 'done' });
+    op(S2, { op: 'end' });
+    expect(engine.session(S2).archivedAt).not.toBeNull();
+    // An ordinary session is left alone
+    op(S1, { op: 'updateTask', taskId: 'PRJ-2', status: 'done' });
+    op(S1, { op: 'end' });
+    expect(engine.session(S1).archivedAt).toBeNull();
+  });
+
+  it('gives the subtasks the spinoff creates under its task to the parent session too', () => {
+    const { engine, op, prompt } = asked();
+    checkPrompt(engine, S2, prompt, place);
+    const sub = op(S2, { op: 'createTask', title: 'Pod', parentId: 'PRJ-1' });
+    expect(engine.task(String(sub.value.taskId)).sessionIds).toEqual([S2, S1]);
+    const other = op(S2, { op: 'createTask', title: 'Obok' });
+    expect(engine.task(String(other.value.taskId)).sessionIds).toEqual([S2]);
+  });
+});

@@ -1,13 +1,13 @@
 import { z } from 'zod';
 import { EngineError, type ChangeContext, type ChangeRecord, type MapEngine } from './engine.ts';
-import { continuedIn, isPendingTransfer, isSessionOpen, isTransfer, transferTask, transferText } from './sessions.ts';
+import { continuedIn, isPendingTransfer, isSessionOpen, isSpinoffRequest, isTransfer, transferTask, transferText } from './sessions.ts';
 import {
   Ask, isClosed, Owner, ProjectKey, TaskId, TaskStatus, TaskType,
   type EventType, type MapEvent, type MapSnapshot, type Project, type Session, type Task,
 } from './model.ts';
 import { GITHUB_REPO } from './github.ts';
 import { matchProject, type PathOptions } from './paths.ts';
-import { parseHeader } from './prompts.ts';
+import { buildPrompt, newSessionCommand, parseHeader } from './prompts.ts';
 import { defaultSessionTitle, shortId } from './text.ts';
 import { buildTaskIndex, wouldCreateDepCycle, wouldCreateParentCycle } from './tree.ts';
 
@@ -65,6 +65,11 @@ export const SessionOp = z.discriminatedUnion('op', [
     from: z.string().regex(/^[0-9a-f]{8}[0-9a-f-]{0,28}$/, 'Expected a session id or its first 8 characters'),
     confirm: z.boolean().default(false),
   }),
+  /**
+   * The prompt (and the shell command) that starts a task in a new session, a spinoff of this one. The task stays in this
+   * session too. Only on the user's request (/ainstorm:spinoff, or asking for it in words).
+   */
+  z.object({ op: z.literal('spinoff'), taskId: TaskId }),
   z.object({ op: z.literal('setTitle'), title: Text(200) }),
   /**
    * SessionStart and UserPromptSubmit hooks: the name Claude Code shows for the session (null while it has none). A new
@@ -181,6 +186,9 @@ export function applySessionOp(engine: MapEngine, sessionId: string, input: unkn
         const s = session();
         s.status = 'ended';
         s.waiting = null;
+        // A spinoff that ends with all its tasks closed has nothing left to do: it archives itself
+        const mine = state.tasks.filter(t => t.archivedAt === null && t.sessionIds.includes(s.id));
+        if (s.spawnedFrom !== null && s.archivedAt === null && mine.length > 0 && mine.every(t => isClosed(t.status))) s.archivedAt = ctx.now;
         ctx.session(s);
         return {};
       });
@@ -264,6 +272,15 @@ export function applySessionOp(engine: MapEngine, sessionId: string, input: unkn
         return { ...about, confirmed: true };
       });
     }
+    case 'spinoff': {
+      const s = session();
+      const t = task(op.taskId);
+      const project = state.projects.find(p => p.key === s.projectKey)!;
+      const record = engine.execute({ type: 'requestSpinoff', taskId: t.id, sessionId }, undefined, 'claude');
+      const prompt = buildPrompt({ kind: 'spinOff', task: t, from: s }, record.changeId, { sessionId: null, projectName: project.name });
+      const command = newSessionCommand(prompt, 'posix', { projectPath: project.paths[0] ?? null, pluginDir: '' });
+      return { record, value: { prompt, command } };
+    }
     case 'setTitle': {
       const s = session();
       // The name in Claude Code wins: the user changes it there
@@ -342,6 +359,9 @@ export function applySessionOp(engine: MapEngine, sessionId: string, input: unkn
           criteria: (op.criteria ?? []).map(text => ({ text, done: false })), decisions: [], commits: [], sessionIds: [sessionId],
           questions: [], archivedAt: null, createdAt: ctx.now, updatedAt: ctx.now, version: 0,
         };
+        // A subtask of a task the spinoff works on belongs to its parent session too, which sees it in its own tree
+        const parent = op.parentId ? engine.task(op.parentId) : null;
+        if (s.spawnedFrom && parent?.sessionIds.includes(s.spawnedFrom)) t.sessionIds.push(s.spawnedFrom);
         state.tasks.push(t);
         ctx.task(t);
         ctx.log({ taskId: id, type: t.status === 'deferred' ? 'defer' : 'create', text: t.title, delivery: null });
@@ -537,7 +557,8 @@ function markDelivered(ctx: ChangeContext, e: MapEvent, sessionId: string) {
   ctx.event(e);
 }
 
-export type PromptCheck = { block: null; record: ChangeRecord } | { block: string; record: ChangeRecord };
+/** `spinoff`: the prompt made this session the spinoff of another (it gets the map context along with its first prompt) */
+export type PromptCheck = { block: null; record: ChangeRecord; spinoff?: true } | { block: string; record: ChangeRecord };
 
 /**
  * UserPromptSubmit: a prompt copied from the UI carries a header naming its change and target.
@@ -575,6 +596,7 @@ export function checkPrompt(engine: MapEngine, sessionId: string, prompt: string
     return block(`change #${header.changeId} does not exist in the map.`);
   }
   if (events.every(e => e.delivery?.deliveredTo.includes(sessionId))) return block(`change #${header.changeId} was already delivered to this session.`);
+  if (header.sessionShort === null && events.some(isSpinoffRequest)) return claimSpinoff(engine, sessionId, events, project, block);
   if (header.sessionShort === null && events.some(e => e.type === 'session')) return claimTransfer(engine, sessionId, events, project, block);
 
   const { record } = engine.record(sessionId, 'hook', ctx => {
@@ -629,10 +651,51 @@ function claimTransfer(
   return { block: null, record };
 }
 
+/**
+ * The prompt of a spinoff, pasted into a new session: this session is added to the map (when it is not in it yet) as a
+ * spinoff of the session that asked, and joins the task, which stays in the parent too. Once taken, the prompt is
+ * refused anywhere else.
+ */
+function claimSpinoff(
+  engine: MapEngine, sessionId: string, events: MapEvent[], project: Project | undefined, block: (reason: string) => PromptCheck,
+): PromptCheck {
+  const state = engine.state;
+  const event = events.find(isSpinoffRequest)!;
+  const claimedBy = event.delivery?.deliveredTo.find(id => id !== sessionId);
+  if (claimedBy) {
+    const by = state.sessions.find(s => s.id === claimedBy);
+    return block(`this spinoff was already taken by session ${by ? `„${by.title}” (${shortId(by.id)})` : shortId(claimedBy)}.`);
+  }
+  const fromId = event.delivery!.sessionIds[0]!;
+  if (fromId === sessionId) return block('this prompt starts a new session. Paste it into a new Claude session started in the project folder.');
+  const from = engine.session(fromId);
+  if (!project) return block('this folder belongs to no project in the map. Paste the prompt into a Claude session started in the project folder.');
+  if (project.key !== from.projectKey) return block(`this task belongs to project ${from.projectKey}, this session works in ${project.key}.`);
+  const existing = state.sessions.find(s => s.id === sessionId);
+  if (existing?.archivedAt) return block('this session is archived in the map. Restore it first, or paste the prompt into a new session.');
+  if (existing && existing.spawnedFrom === null && existing.runningTaskId !== null) {
+    return block('this session already works on a task. Paste the prompt into a new Claude session.');
+  }
+
+  const { record } = engine.record(sessionId, 'hook', ctx => {
+    const s = existing ?? newSession(state, sessionId, project.key, ctx.now);
+    s.spawnedFrom = from.id;
+    s.runningTaskId = event.taskId;
+    ctx.session(s);
+    const t = engine.task(event.taskId);
+    if (!t.sessionIds.includes(s.id)) t.sessionIds.push(s.id);
+    ctx.task(t);
+    event.text = `spinoff of „${from.title}”: „${s.title}”`;
+    event.delivery = { state: 'delivered', sessionIds: [s.id], deliveredTo: [s.id] };
+    ctx.event(event);
+  });
+  return { block: null, record, spinoff: true };
+}
+
 function newSession(state: MapEngine['state'], id: string, projectKey: string, now: string): Session {
   const session: Session = {
     id, projectKey, title: defaultSessionTitle(id), status: 'active', startedAt: now, archivedAt: null,
-    runningTaskId: null, waiting: null, note: null, compactions: 0, continuedFrom: null, claudeTitle: null,
+    runningTaskId: null, waiting: null, note: null, compactions: 0, continuedFrom: null, claudeTitle: null, spawnedFrom: null,
   };
   state.sessions.push(session);
   return session;

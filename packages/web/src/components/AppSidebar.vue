@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { isClosed, listSessions, needsUser, sessionStatusKey, type Session } from '@ainstorm/core';
-import { ChevronRight, Contrast, LayoutGrid, PanelLeftClose, X } from '@lucide/vue';
+import { Archive, ChevronRight, Contrast, LayoutGrid, PanelLeftClose, X } from '@lucide/vue';
 import { computed } from 'vue';
+import { useTaskActions } from '../composables/useTaskActions.ts';
 import { type RouteLocationRaw, useRoute } from 'vue-router';
 import { OPEN_TASKS_QUERY, useSelection } from '../composables/useSelection.ts';
 import { useStoredRef } from '../composables/useStoredRef.ts';
@@ -17,6 +18,7 @@ const emit = defineEmits<{ close: []; hide: [] }>();
 const map = useMapStore();
 const ui = useUiStore();
 const route = useRoute();
+const actions = useTaskActions();
 const { session, view } = useSelection();
 
 const SESSIONS_SHOWN = 8;
@@ -30,8 +32,25 @@ const toggle = (key: string) => { toggled.value = { ...toggled.value, [key]: !is
 
 const projects = computed(() => map.snapshot.projects.map(project => {
   const sessions = listSessions(map.summaries, map.index, { query: '', sort: 'lastActivity', includeArchived: false, projectKey: project.key }).map(s => s.session);
-  return { project, sessions, waiting: sessions.filter(s => s.status === 'waiting').length };
+  return { project, sessions, rows: nested(sessions), waiting: sessions.filter(s => s.status === 'waiting').length };
 }));
+
+// Spinoffs sit indented under the session they came from (when that one is in the list too)
+function nested(sessions: readonly Session[]): { session: Session; depth: number }[] {
+  const ids = new Set(sessions.map(s => s.id));
+  const rows: { session: Session; depth: number }[] = [];
+  const add = (s: Session, depth: number) => {
+    rows.push({ session: s, depth });
+    sessions.filter(c => c.spawnedFrom === s.id).forEach(c => add(c, depth + 1));
+  };
+  sessions.filter(s => s.spawnedFrom === null || !ids.has(s.spawnedFrom)).forEach(s => add(s, 0));
+  return rows;
+}
+// A spinoff whose tasks are all closed but that did not end by itself (killed, or still open): archived from here
+const finished = (s: Session) => {
+  const summary = map.summaryById.get(s.id);
+  return s.spawnedFrom !== null && s.status !== 'active' && !!summary && summary.total > 0 && summary.closed === summary.total;
+};
 
 // Another session opens in the same view with the same filters; from outside a session, with the "Open" preset
 function sessionTarget(s: Session): RouteLocationRaw {
@@ -104,7 +123,7 @@ const projectName = (key: string) => map.project(key)?.name ?? key;
               </RouterLink>
             </div>
             <ul v-if="isOpen(p.project.key)" class="sb-sessions">
-              <li v-for="s in p.sessions.slice(0, SESSIONS_SHOWN)" :key="s.id">
+              <li v-for="{ session: s, depth } in p.rows.slice(0, SESSIONS_SHOWN)" :key="s.id" class="sb-row" :style="{ '--depth': depth }">
                 <RouterLink
                   :to="sessionTarget(s)" class="sb-item sb-session" :class="[`ses-${sessionStatusKey(s)}`, { here: session?.id === s.id }]"
                   :title="`${s.title} · ${$t(`sessionStatus.${sessionStatusKey(s)}`)}`" @click="emit('close')"
@@ -114,8 +133,12 @@ const projectName = (key: string) => map.project(key)?.name ?? key;
                   <span v-if="forYou.get(s.id)" class="sb-count you">{{ forYou.get(s.id) }}</span>
                   <span v-else class="sb-frac">{{ map.summaryById.get(s.id)?.closed ?? 0 }}/{{ map.summaryById.get(s.id)?.total ?? 0 }}</span>
                 </RouterLink>
+                <button
+                  v-if="finished(s)" type="button" class="sb-icon sb-archive" :title="$t('sessions.archive')" :aria-label="$t('sessions.archive')"
+                  @click="actions.setSessionArchived(s, true)"
+                ><Archive :size="13" aria-hidden="true" /></button>
               </li>
-              <li v-if="p.sessions.length > SESSIONS_SHOWN">
+              <li v-if="p.rows.length > SESSIONS_SHOWN">
                 <RouterLink :to="{ name: 'project', params: { projectKey: p.project.key } }" class="sb-item sb-more" @click="emit('close')">
                   {{ $t('sidebar.more', { n: p.sessions.length }) }}
                 </RouterLink>
@@ -168,6 +191,10 @@ ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-colum
   color: var(--ink); text-decoration: none; line-height: 1.35;
 }
 .sb-item:hover { background: var(--chrome-hover); }
+/* A spinoff is indented under its parent session; its Archive button sits at the end of the row */
+.sb-row { display: flex; align-items: center; gap: 2px; padding-left: calc(var(--depth, 0) * 14px); }
+.sb-row .sb-session { flex: 1; min-width: 0; }
+.sb-archive { flex: none; width: 22px; height: 22px; }
 .sb-item.here { background: var(--chrome-active); font-weight: 500; }
 .sb-item:focus-visible { outline-offset: -2px; }
 .sb-home { color: var(--ink); }

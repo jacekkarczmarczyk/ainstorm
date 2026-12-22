@@ -232,7 +232,7 @@ export function createHttpServer(options: HttpOptions): Server {
         if (action === 'ops') return send(res, 200, options.daemon.sessionOp(sessionId, await readJson(req)));
         if (action === 'deliveries') return send(res, 200, { context: options.daemon.takeDeliveries(sessionId) });
         const { prompt, cwd } = PromptBody.parse(await readJson(req));
-        return send(res, 200, { block: options.daemon.checkPrompt(sessionId, prompt, cwd) });
+        return send(res, 200, options.daemon.checkPrompt(sessionId, prompt, cwd));
       }
       if (method !== 'POST') throw new HttpError(405, 'Method not allowed');
       if (pathname === '/api/open-link') {

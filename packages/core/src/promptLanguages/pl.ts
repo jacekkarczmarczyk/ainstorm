@@ -43,6 +43,7 @@ export const pl: PromptPhrases = {
   transferInOutro: 'Przejmij je, ale nie zaczynaj żadnego i nie ustawiaj ich w kolejce: poczekaj, aż poproszę.',
   transferOut: 'W mapie ainstorm przeniosłem zadania z tej sesji do sesji {to}:',
   transferOutOutro: 'Nie pracuj już nad nimi: przejmuje je tamta sesja. Jeśli są w planie, usuń je z niego.',
+  spinOff: 'Pracuj w tej sesji tylko nad {task} (z sesji {session}). Przeczytaj je (task_get), ustaw jako bieżące (session_set_running) i prowadź mapę na bieżąco. Nowe taski wynikające z tego zadania zakładaj jako jego podtaski; o niezwiązanych zapytaj mnie, czy dodać je do sesji {session}.',
   decideYes: 'Moja decyzja w sprawie {task}: tak. Jest zapisana w zadaniu, a zadanie jest zamknięte. Działaj według niej; praca, która na tę decyzję czeka, może ruszyć.',
   decideNo: 'Moja decyzja w sprawie {task}: nie. Jest zapisana w zadaniu, a zadanie jest porzucone. Nie realizuj tego; jeśli zależy od tego jakaś praca, zapytaj mnie, jak dalej.',
   decideAnswer: 'Moja decyzja w sprawie {task}:\n> {answer}\nJest zapisana w zadaniu, a zadanie jest zamknięte. Działaj według niej; praca, która na tę decyzję czeka, może ruszyć.',

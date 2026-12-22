@@ -17,6 +17,12 @@ what was parked on the way, and what waits for them. Keep it true as you work. T
   its id): `session_continue` first without `confirm`, show the user which session it is and ask; with `confirm: true`
   only after they agree.
 
+- A task can be started in a new, short session (a spinoff). When the user asks for the spinoff prompt of a task
+  ("give me the spinoff prompt for 123", /ainstorm:spinoff), call `session_spinoff` and show the `command` and the
+  `prompt` in blocks to copy; nothing else. In a session that is itself a spinoff (its prompt starts with "Work in this
+  session only on …"): read the task (`task_get`), set it running, create new tasks that follow from it as its
+  subtasks, and for unrelated ones ask the user whether they go to the parent session.
+
 ## One session, one main task
 
 - Early in the session call `session_set_title` with a short title of its main task; Claude Code gets the same name.
@@ -47,6 +53,10 @@ what was parked on the way, and what waits for them. Keep it true as you work. T
 ## Splitting and finishing work
 
 - When you split work, create subtasks with `parentId`. Keep titles short; details go to the description.
+- Write every task you create or update (`task_create`, `task_update`) so it can be done without the conversation it
+  came from; it may be taken up in a new session (a spinoff) that knows nothing of it. The description holds: the goal,
+  the context and what was agreed, the files and places in the code (`file:line`), the "done when" criteria, and
+  references to other tasks (id + title) or to the plan.
 - Mark a task `done` only after verifying it (tests, a check, the user's confirmation). Otherwise say what is missing.
 - Before marking it `done`, tick each "done when" criterion you verified with `criterion_set`; a done task with
   unticked criteria looks unfinished in the map.

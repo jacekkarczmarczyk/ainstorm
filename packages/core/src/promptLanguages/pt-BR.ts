@@ -43,6 +43,7 @@ export const ptBR: PromptPhrases = {
   transferInOutro: 'Assuma-as, mas não comece nenhuma nem as coloque na fila: espere até eu pedir.',
   transferOut: 'No mapa do ainstorm movi estas tarefas desta sessão para a sessão {to}:',
   transferOutOutro: 'Não trabalhe mais nelas: aquela sessão as assume. Se estiverem no plano, tire-as dele.',
+  spinOff: 'Nesta sessão, trabalhe apenas em {task} (da sessão {session}). Leia-a (task_get), defina-a como em andamento (session_set_running) e mantenha o mapa em dia. Crie como subtarefas as novas tarefas que decorram dela; sobre as não relacionadas, pergunte-me se devo adicioná-las à sessão {session}.',
   decideYes: 'Minha decisão sobre {task}: sim. Ela está registrada na tarefa e a tarefa está fechada. Aja de acordo; o trabalho que espera essa decisão pode seguir.',
   decideNo: 'Minha decisão sobre {task}: não. Ela está registrada na tarefa e a tarefa foi descartada. Não siga com isso; se houver trabalho que dependa disso, pergunte-me como continuar.',
   decideAnswer: 'Minha decisão sobre {task}:\n> {answer}\nEla está registrada na tarefa e a tarefa está fechada. Aja de acordo; o trabalho que espera essa decisão pode seguir.',

@@ -109,14 +109,16 @@ export async function runHook(input: HookInput, deps: HookDeps): Promise<HookOut
 
   switch (event) {
     case 'UserPromptSubmit': {
-      const { block } = await api<{ block: string | null }>('POST', `${session}/prompt`, { prompt: input.prompt ?? '', cwd: input.cwd ?? '' });
+      const { block, spinoff } = await api<{ block: string | null; spinoff?: boolean }>('POST', `${session}/prompt`, { prompt: input.prompt ?? '', cwd: input.cwd ?? '' });
       if (block) return { decision: 'block', reason: block };
       // A prompt from the map for no particular session (Run for a task without one, pasted into a new session) adds
       // this session to the map
       if (PROJECT_PROMPT.test(input.prompt ?? '')) await op({ op: 'start', cwd: input.cwd ?? '', source: 'startup', register: true });
       await op({ op: 'active' });
       const push = await syncTitle();
-      return context(event, await deliveries(), push);
+      // A spinoff knows nothing of the conversation it came from: it gets the map along with its first prompt
+      const map = spinoff ? (await api<{ context: string | null }>('GET', `${session}/context`)).context : null;
+      return context(event, [map, await deliveries()].filter(Boolean).join('\n\n'), push);
     }
     case 'PostToolUse': {
       await op({ op: 'active' });

@@ -43,6 +43,7 @@ export const sv: PromptPhrases = {
   transferInOutro: 'Ta över dem, men börja inte med någon av dem och lägg dem inte i kö: vänta tills jag ber om det.',
   transferOut: 'I ainstorm-kartan flyttade jag dessa uppgifter från den här sessionen till sessionen {to}:',
   transferOutOutro: 'Arbeta inte längre med dem: den sessionen tar över dem. Om de finns i planen, ta bort dem därifrån.',
+  spinOff: 'Arbeta i den här sessionen bara med {task} (från sessionen {session}). Läs den (task_get), sätt den som pågående (session_set_running) och håll kartan uppdaterad. Nya uppgifter som följer av den skapar du som dess deluppgifter; fråga mig om orelaterade ska läggas till i sessionen {session}.',
   decideYes: 'Mitt beslut om {task}: ja. Det är sparat i uppgiften och uppgiften är stängd. Agera efter det; arbete som väntar på beslutet kan fortsätta.',
   decideNo: 'Mitt beslut om {task}: nej. Det är sparat i uppgiften och uppgiften är struken. Gå inte vidare med det; om arbete beror på det, fråga mig hur vi fortsätter.',
   decideAnswer: 'Mitt beslut om {task}:\n> {answer}\nDet är sparat i uppgiften och uppgiften är stängd. Agera efter det; arbete som väntar på beslutet kan fortsätta.',

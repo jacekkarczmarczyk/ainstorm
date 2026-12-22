@@ -145,6 +145,8 @@ export const Session = z.object({
    * it; null while it has none. When it changes, the title follows: the name in Claude Code wins.
    */
   claudeTitle: z.string().max(200).nullable().default(null),
+  /** The session this one is a spinoff of: it was started for one task of that session, which both work on */
+  spawnedFrom: SessionId.nullable().default(null),
 });
 export type Session = z.infer<typeof Session>;
 

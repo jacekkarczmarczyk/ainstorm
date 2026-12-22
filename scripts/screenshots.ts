@@ -109,7 +109,7 @@ const tasks: Task[] = [
 
 const session = (id: string, projectKey: string, title: string, fields: Partial<Session>): Session => ({
   id, projectKey, title, status: 'idle', startedAt: ago(600), archivedAt: null, runningTaskId: null, waiting: null, note: null,
-  compactions: 0, continuedFrom: null, claudeTitle: null, ...fields,
+  compactions: 0, continuedFrom: null, claudeTitle: null, spawnedFrom: null, ...fields,
 });
 const sessions: Session[] = [
   session(CHECKOUT, 'SHOP', 'Saved cards at checkout', { status: 'active', startedAt: ago(245), runningTaskId: 'SHOP-3' }),

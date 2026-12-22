@@ -43,6 +43,7 @@ export const cs: PromptPhrases = {
   transferInOutro: 'Převezmi je, ale žádný nezačínej a nezařazuj je do fronty: počkej, až tě požádám.',
   transferOut: 'V mapě ainstorm jsem přesunul úkoly z této relace do relace {to}:',
   transferOutOutro: 'Už na nich nepracuj: přebírá je ta relace. Pokud jsou v plánu, odstraň je z něj.',
+  spinOff: 'V této relaci pracuj jen na {task} (z relace {session}). Přečti si ho (task_get), nastav ho jako rozpracovaný (session_set_running) a průběžně vedl mapu. Nové úkoly vyplývající z tohoto úkolu zakládej jako jeho podúkoly; u nesouvisejících se zeptej, zda je přidat do relace {session}.',
   decideYes: 'Moje rozhodnutí o {task}: ano. Je zapsané v úkolu a úkol je uzavřený. Jednej podle něj; práce, která na toto rozhodnutí čeká, může pokračovat.',
   decideNo: 'Moje rozhodnutí o {task}: ne. Je zapsané v úkolu a úkol je zrušený. Nepokračuj v tom; pokud na tom závisí nějaká práce, zeptej se mě, jak dál.',
   decideAnswer: 'Moje rozhodnutí o {task}:\n> {answer}\nJe zapsané v úkolu a úkol je uzavřený. Jednej podle něj; práce, která na toto rozhodnutí čeká, může pokračovat.',

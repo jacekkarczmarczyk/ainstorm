@@ -43,6 +43,7 @@ export const de: PromptPhrases = {
   transferInOutro: 'Übernimm sie, aber beginne keine davon und stelle sie nicht in eine Warteschlange: warte, bis ich darum bitte.',
   transferOut: 'In der ainstorm-Karte habe ich diese Aufgaben aus dieser Sitzung in die Sitzung {to} verschoben:',
   transferOutOutro: 'Arbeite nicht mehr daran: diese Sitzung übernimmt sie. Wenn sie im Plan stehen, entferne sie daraus.',
+  spinOff: 'Arbeite in dieser Sitzung nur an {task} (aus der Sitzung {session}). Lies sie (task_get), setze sie als laufend (session_set_running) und führe die Karte laufend nach. Neue Aufgaben, die sich aus dieser ergeben, legst du als ihre Unteraufgaben an; bei nicht zugehörigen frag mich, ob sie in die Sitzung {session} sollen.',
   decideYes: 'Meine Entscheidung zu {task}: ja. Sie ist in der Aufgabe festgehalten, die Aufgabe ist geschlossen. Handle danach; Arbeit, die auf diese Entscheidung wartet, kann weitergehen.',
   decideNo: 'Meine Entscheidung zu {task}: nein. Sie ist in der Aufgabe festgehalten, die Aufgabe ist verworfen. Setze das nicht um; wenn Arbeit davon abhängt, frag mich, wie es weitergeht.',
   decideAnswer: 'Meine Entscheidung zu {task}:\n> {answer}\nSie ist in der Aufgabe festgehalten, die Aufgabe ist geschlossen. Handle danach; Arbeit, die auf diese Entscheidung wartet, kann weitergehen.',

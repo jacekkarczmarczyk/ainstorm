@@ -43,6 +43,7 @@ export const tr: PromptPhrases = {
   transferInOutro: 'Onları devral, ama hiçbirine başlama ve sıraya koyma: ben isteyene kadar bekle.',
   transferOut: 'ainstorm haritasında şu görevleri bu oturumdan {to} oturumuna taşıdım:',
   transferOutOutro: 'Artık bunlar üzerinde çalışma: o oturum devralıyor. Plandaysalar plandan çıkar.',
+  spinOff: 'Bu oturumda yalnızca {task} üzerinde çalış ({session} oturumundan). Onu oku (task_get), devam eden olarak ayarla (session_set_running) ve haritayı güncel tut. Bu görevden doğan yeni görevleri alt görevi olarak oluştur; ilgisiz olanlar için bana {session} oturumuna eklenip eklenmeyeceğini sor.',
   decideYes: '{task} hakkındaki kararım: evet. Görevde kayıtlı ve görev kapatıldı. Buna göre hareket et; bu kararı bekleyen iş devam edebilir.',
   decideNo: '{task} hakkındaki kararım: hayır. Görevde kayıtlı ve görev iptal edildi. Bununla devam etme; buna bağlı bir iş varsa nasıl devam edeceğimizi bana sor.',
   decideAnswer: '{task} hakkındaki kararım:\n> {answer}\nGörevde kayıtlı ve görev kapatıldı. Buna göre hareket et; bu kararı bekleyen iş devam edebilir.',

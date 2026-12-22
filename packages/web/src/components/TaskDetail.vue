@@ -8,7 +8,7 @@ let lastTab: DetailTab = 'overview';
 import {
   canRun, effectiveAreas, inherited, isClosed, issueNumber, issueUrl, isWorking, openQuestions, progress, splitCommit, type Task,
 } from '@ainstorm/core';
-import { Ban, Crosshair, FileText, FolderTree, GitBranch, Hourglass, ListChecks, ListOrdered, LoaderCircle, Pause, Pencil, Play, Plus, SquareCheck, Trash2, X } from '@lucide/vue';
+import { Ban, Crosshair, ExternalLink, FileText, FolderTree, GitBranch, Hourglass, ListChecks, ListOrdered, LoaderCircle, Pause, Pencil, Play, Plus, SquareCheck, Trash2, X } from '@lucide/vue';
 import { computed, nextTick, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMapApi } from '../api/inject.ts';
@@ -134,6 +134,8 @@ const runAction = computed(() => {
   if (canRun(t.value) && session.value && !approval.value && !queued.value) return sessionBusy(session.value, t.value.id) ? 'queue' : 'run';
   return null;
 });
+// A task can also start in a new session, even while a session works on it (the session of this view is its parent)
+const canSpinoff = computed(() => canRun(t.value) && !!session.value && !approval.value);
 const overviewEmpty = computed(() => !overviewWaits.value && !t.value.deferReason
   && !waitsFor.value.length && !desc.value.text && !t.value.criteria.length && !children.value.length);
 
@@ -203,7 +205,7 @@ async function openPlan() {
       </div>
       <!-- Left of the title: whether it runs or waits in a queue, and the one way to set it going, as icons -->
       <div class="title-row">
-        <span v-if="mark || queued || runAction" class="run-icons">
+        <span v-if="mark || queued || runAction || canSpinoff" class="run-icons">
           <RunIndicator v-if="mark" :mark="mark" />
           <span v-if="queued" class="queued" role="img" :aria-label="queuedText" :title="`${queuedText}. ${$t('queue.queuedHelp')}`"><ListOrdered :size="15" aria-hidden="true" /></span>
           <button v-if="runAction === 'pause'" type="button" class="btn-run pause" :title="$t('detail.pause')" :aria-label="$t('detail.pause')" @click="actions.requestSession('pause', t, runningSession)"><Pause :size="12" aria-hidden="true" /></button>
@@ -211,6 +213,7 @@ async function openPlan() {
           <button v-else-if="runAction === 'run' && session" type="button" class="btn-run" :title="$t('detail.run')" :aria-label="$t('detail.run')" @click="actions.requestSession('run', t, session)"><Play :size="12" aria-hidden="true" /></button>
           <!-- The session works on another task: Run puts this one in its queue -->
           <button v-else-if="runAction === 'queue' && session" type="button" class="btn-run" :title="$t('detail.queue')" :aria-label="$t('detail.queue')" @click="actions.requestSession('run', t, session)"><PlayPlusIcon /></button>
+          <button v-if="canSpinoff" type="button" class="btn-run spinoff" :title="$t('detail.spinoff')" :aria-label="$t('detail.spinoff')" @click="session && actions.spinoff(t, session)"><ExternalLink :size="12" aria-hidden="true" /></button>
         </span>
         <h2 :class="`t-${t.status}`"><IssueText :text="t.title" :repo-url="repoUrl" /></h2>
       </div>

@@ -43,6 +43,7 @@ export const zhCN: PromptPhrases = {
   transferInOutro: '请接手它们，但不要开始其中任何一个，也不要把它们加入队列：等我要求再说。',
   transferOut: '我在 ainstorm 地图中把以下任务从这个会话移到了会话 {to}：',
   transferOutOutro: '不要再处理它们：由那个会话接手。如果它们在计划中，请从计划中移除。',
+  spinOff: '在这个会话中只处理 {task}（来自会话 {session}）。先读取它（task_get），把它设为进行中（session_set_running），并随时更新地图。由该任务引出的新任务创建为它的子任务；无关的任务请先问我是否加入会话 {session}。',
   decideYes: '关于 {task} 的决定：是。已记录在任务中，任务已关闭。请据此行动；等待此决定的工作可以继续。',
   decideNo: '关于 {task} 的决定：否。已记录在任务中，任务已放弃。不要继续；如果有工作依赖于此，请问我如何继续。',
   decideAnswer: '关于 {task} 的决定：\n> {answer}\n已记录在任务中，任务已关闭。请据此行动；等待此决定的工作可以继续。',

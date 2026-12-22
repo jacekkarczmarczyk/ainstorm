@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { canRun, isFilterActive, isWorking, openDeps, progress, type TreeRow } from '@ainstorm/core';
-import { ChevronDown, ChevronRight, GitBranch, Hourglass, ListOrdered, Pause, Play } from '@lucide/vue';
+import { ChevronDown, ChevronRight, ExternalLink, GitBranch, Hourglass, ListOrdered, Pause, Play } from '@lucide/vue';
 import { computed } from 'vue';
 import { useScopedIndex } from '../composables/useScopedIndex.ts';
 import { useSelection } from '../composables/useSelection.ts';
@@ -92,13 +92,17 @@ const { session } = useSelection();
       <button v-else-if="canRun(task) && session" type="button" class="btn-run" :title="$t('task.run', { id: task.id })" :aria-label="$t('task.run', { id: task.id })" @click.stop="actions.requestSession('run', task, session)">
         <Play :size="12" />
       </button>
+      <!-- Also while a session works on the task: starts it in a new session -->
+      <button v-if="canRun(task) && session" type="button" class="btn-run spinoff" :title="$t('task.spinoff', { id: task.id })" :aria-label="$t('task.spinoff', { id: task.id })" @click.stop="actions.spinoff(task, session)">
+        <ExternalLink :size="12" />
+      </button>
     </span>
   </li>
 </template>
 
 <style scoped>
 .row {
-  display: grid; grid-template-columns: 20px 16px minmax(0, 1fr) auto 26px; align-items: center; gap: 8px;
+  display: grid; grid-template-columns: 20px 16px minmax(0, 1fr) auto 52px; align-items: center; gap: 8px;
   padding: 6px 10px 6px calc(8px + var(--depth) * 22px); border-bottom: 1px solid var(--line); cursor: pointer; scroll-margin: 80px;
 }
 .row:last-child { border-bottom: 0; }
@@ -114,7 +118,7 @@ const { session } = useSelection();
 .name { min-width: 0; }
 .run { margin-right: 6px; vertical-align: middle; }
 .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; }
-.run-slot { width: 26px; display: grid; place-items: center; }
+.run-slot { width: 52px; display: flex; justify-content: flex-end; align-items: center; }
 .btn-run { color: var(--muted); opacity: .45; }
 .queued-icon { display: grid; place-items: center; color: var(--claude); }
 .btn-run.pause { color: var(--s-deferred); opacity: 1; }

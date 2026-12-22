@@ -270,6 +270,15 @@ test('▶ in a row runs the task at once', async ({ page }) => {
   expect(await clipboardText(page)).toMatch(shopPrompt('Start working on PRJ-44'));
 });
 
+test('Run in a new session copies a command that starts the task in the project folder', async ({ page }) => {
+  await page.goto(`${SHOP}/tree`);
+  await row(page, 'PRJ-44').getByRole('button', { name: 'Run PRJ-44 in a new session' }).click();
+  await dialog(page).getByRole('button', { name: 'Copy and record' }).click();
+  const command = await clipboardText(page);
+  expect(command).toMatch(/^(cd [^\n]+ && )?claude '\[ainstorm #\d+ · project · shop\]\r?\nWork in this session only on PRJ-44 /);
+  expect(command).toContain('(from session “');
+});
+
 test('Run prompts sent one after another queue up in the session, in the order sent', async ({ page }) => {
   await page.goto(`${SHOP}/tree`);
   for (const id of ['PRJ-44', 'PRJ-45']) {
