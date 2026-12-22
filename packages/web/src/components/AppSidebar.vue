@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { listSessions, sessionStatusKey, type Session } from '@ainstorm/core';
+import { isClosed, listSessions, needsUser, sessionStatusKey, type Session } from '@ainstorm/core';
 import { ChevronRight, Contrast, LayoutGrid, PanelLeftClose, X } from '@lucide/vue';
 import { computed } from 'vue';
 import { type RouteLocationRaw, useRoute } from 'vue-router';
-import { useSelection } from '../composables/useSelection.ts';
+import { OPEN_TASKS_QUERY, useSelection } from '../composables/useSelection.ts';
 import { useStoredRef } from '../composables/useStoredRef.ts';
 import { SESSION_VIEWS } from '../router.ts';
 import { useMapStore } from '../stores/map.ts';
@@ -33,12 +33,21 @@ const projects = computed(() => map.snapshot.projects.map(project => {
   return { project, sessions, waiting: sessions.filter(s => s.status === 'waiting').length };
 }));
 
-// Another session opens in the same view with the same filters, as from the header's picker
+// Another session opens in the same view with the same filters; from outside a session, with the "Open" preset
 function sessionTarget(s: Session): RouteLocationRaw {
   return view.value && SESSION_VIEWS.includes(view.value)
     ? { name: view.value, params: { sessionId: map.sessionParam(s.id) }, query: route.query }
-    : { name: 'tree', params: { sessionId: map.sessionParam(s.id) } };
+    : { name: 'tree', params: { sessionId: map.sessionParam(s.id) }, query: OPEN_TASKS_QUERY };
 }
+// "You" next to a session: its tasks still waiting on the user, open and not deferred
+const forYou = computed(() => {
+  const counts = new Map<string, number>();
+  for (const t of map.snapshot.tasks) {
+    if (isClosed(t.status) || t.status === 'deferred' || !needsUser(t)) continue;
+    for (const id of t.sessionIds) counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+  return counts;
+});
 // The task the session waits on, in the tree, keeping the filters when they come from a session view (like sessionTarget)
 const waitingTarget = (s: Session): RouteLocationRaw => ({
   name: 'tree',
@@ -102,7 +111,7 @@ const projectName = (key: string) => map.project(key)?.name ?? key;
                 >
                   <span class="ses-dot" aria-hidden="true"></span>
                   <span class="sb-text">{{ s.title }}</span>
-                  <span v-if="map.summaryById.get(s.id)?.forUser" class="sb-count you">{{ map.summaryById.get(s.id)?.forUser }}</span>
+                  <span v-if="forYou.get(s.id)" class="sb-count you">{{ forYou.get(s.id) }}</span>
                   <span v-else class="sb-frac">{{ map.summaryById.get(s.id)?.closed ?? 0 }}/{{ map.summaryById.get(s.id)?.total ?? 0 }}</span>
                 </RouterLink>
               </li>

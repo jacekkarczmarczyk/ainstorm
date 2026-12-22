@@ -733,8 +733,9 @@ test('the sidebar leads to the projects and their sessions', async ({ page }) =>
   await expect(page).toHaveURL(/\/p\/PP$/);
 
   // The current project is open in the list, with its sessions
+  // From outside a session it opens on the open tasks
   await nav.locator('.sb-sessions').getByRole('link', { name: /Invoice module cleanup/ }).click();
-  await expect(page).toHaveURL(/\/s\/7b4c4db1\/tree$/);
+  await expect(page).toHaveURL(/\/s\/7b4c4db1\/tree\?status=todo&status=in_progress&status=blocked&status=deferred$/);
 
   // Another project opens from its name and its sessions show, as the current project
   await nav.getByRole('link', { name: /shop/ }).click();
@@ -745,6 +746,9 @@ test('the sidebar leads to the projects and their sessions', async ({ page }) =>
 test('a session waiting on the user opens from the sidebar on its task, keeping the filters', async ({ page }) => {
   await page.goto(`${SHOP}/tree?owner=me`);
   const nav = page.getByRole('navigation', { name: 'Projects and sessions' });
-  await nav.locator('.sb-waiting').getByRole('link', { name: /Invoice module cleanup/ }).click();
+  const waiting = nav.locator('.sb-waiting').getByRole('link', { name: /Invoice module cleanup/ });
+  // The link takes the view's filters once the route is resolved, just after the page loads
+  await expect(waiting).toHaveAttribute('href', /owner=me/);
+  await waiting.click();
   await expect(page).toHaveURL(/\/s\/7b4c4db1\/tree\/PP-44\?owner=me$/);
 });
