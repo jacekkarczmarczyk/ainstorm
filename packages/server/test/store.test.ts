@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Daemon } from '../src/daemon.ts';
 import { openDatabase } from '../src/db.ts';
 import { UiSessions } from '../src/security.ts';
-import { loadSnapshot, saveSnapshot, uiSessionStore } from '../src/store.ts';
+import { loadSnapshot, saveChange, saveSnapshot, uiSessionStore } from '../src/store.ts';
 import { fixture } from './helpers.ts';
 
 describe('store', () => {
@@ -35,6 +35,18 @@ describe('store', () => {
     daemon.revert(changeId);
     expect(loadSnapshot(db)).toEqual(daemon.snapshot());
     expect(loadSnapshot(db).tasks.find(t => t.id === task.id)!.status).toBe('todo');
+  });
+
+  it('stores the new text of an updated event, as a claimed transfer or spinoff rewrites it', () => {
+    const db = openDatabase(':memory:');
+    const snapshot = fixture();
+    saveSnapshot(db, snapshot);
+    const event = snapshot.events[0]!;
+    event.text = 'spinoff of „A”: „B”';
+    saveChange(db, snapshot, {
+      changeId: null, taskIds: [], sessionIds: [], projectKeys: [], addedEventIds: [], removedEventIds: [], updatedEventIds: [event.id],
+    });
+    expect(loadSnapshot(db).events.find(e => e.id === event.id)!.text).toBe('spinoff of „A”: „B”');
   });
 
   it('keeps change ids growing after a restart', () => {

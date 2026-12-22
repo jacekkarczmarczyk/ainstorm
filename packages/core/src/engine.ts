@@ -86,7 +86,7 @@ export type UserCommand = z.infer<typeof UserCommand>;
 
 /** What a change touched: the daemon writes exactly these rows; ids refer to the engine state after the change. */
 export interface ChangeRecord {
-  /** Id of a user change (undoable, referenced by prompts); null for changes made by sessions and hooks */
+  /** Id of an undoable change, referenced by prompts: every UI change and the session op `spinoff` (run through `execute`); null for the rest of what sessions and hooks change (`record`) */
   changeId: number | null;
   taskIds: string[];
   sessionIds: string[];

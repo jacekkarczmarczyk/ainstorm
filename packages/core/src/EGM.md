@@ -89,8 +89,7 @@ Layers, bottom up:
 - **Session changes are not undoable**: they go through `engine.ts:MapEngine.record` with `changeId: null`. The one
   exception is the op `spinoff`: it runs the UI command `requestSpinoff` through `MapEngine.execute` with actor
   `claude`, so it gets a change id (its prompt carries it) and an undo entry, and the user can undo it like a UI
-  change (`sessionOps.ts:applySessionOp` case `spinoff`). The comment on `ChangeRecord.changeId` ("null for changes
-  made by sessions and hooks") does not mention this.
+  change (`sessionOps.ts:applySessionOp` case `spinoff`, `engine.ts:ChangeRecord.changeId`).
 - **The session id comes from the MCP proxy or hook input, never from the model** (`sessionOps.ts` top comment,
   [`Daemon.sessionOp`](../../server/src/daemon.ts)); every write checks that the task belongs to the session's
   project and is not archived (`sessionOps.ts:applySessionOp` inner `task`). Every session write to a task (running,

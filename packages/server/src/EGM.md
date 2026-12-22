@@ -190,11 +190,10 @@ Store and engine:
   array index in `position`. `task_deps`, `project_areas` and `event_deliveries` are de-duplicated (`task_deps` is
   loaded sorted by id); `project_paths` is written as given and a duplicate path breaks its primary key
   (`store.ts:writeTask`, `001_init.sql`).
-- **Events are upserted with `delivery_state` only**: `store.ts:writeEvent` inserts a new event in full, but for an
-  existing id it updates only `delivery_state` (and rewrites its `event_deliveries`). Any other field the engine
-  changes on an existing event (text, type, …) is not stored and is lost on restart.
-  `packages/core/src/sessionOps.ts:claimTransfer` and `packages/core/src/sessionOps.ts:claimSpinoff` change `text`
-  this way (known issue): the rewritten text of a claimed spinoff request is lost on restart.
+- **Events are upserted with `text` and `delivery_state` only**: `store.ts:writeEvent` inserts a new event in full,
+  but for an existing id it updates only `text` and `delivery_state` (and rewrites its `event_deliveries`). `text` is
+  rewritten by `packages/core/src/sessionOps.ts:claimTransfer` and `claimSpinoff`; any other field the engine changed
+  on an existing event (type, actor, …) would not be stored and would be lost on restart.
 - `loadSnapshot` validates database contents with `MapSnapshot.parse`, like any other input (`store.ts:loadSnapshot`).
 - `projects.next_number`, `sessions.cwd` and `sessions.transcript_path` exist in `001_init.sql` but `store.ts` never
   reads or writes them.

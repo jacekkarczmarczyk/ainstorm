@@ -158,7 +158,7 @@ function writeSession(db: DatabaseSync, s: Session) {
 
 function writeEvent(db: DatabaseSync, e: MapEvent) {
   db.prepare(`INSERT INTO events (id, at, session_id, task_id, type, text, actor, change_id, delivery_state) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    ON CONFLICT(id) DO UPDATE SET delivery_state = excluded.delivery_state`).run(
+    ON CONFLICT(id) DO UPDATE SET text = excluded.text, delivery_state = excluded.delivery_state`).run(
     e.id, e.at, e.sessionId, e.taskId, e.type, e.text, e.actor, e.changeId, e.delivery?.state ?? null,
   );
   db.prepare('DELETE FROM event_deliveries WHERE event_id = ?').run(e.id);
