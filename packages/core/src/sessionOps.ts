@@ -685,6 +685,8 @@ function claimSpinoff(
     const t = engine.task(event.taskId);
     if (!t.sessionIds.includes(s.id)) t.sessionIds.push(s.id);
     ctx.task(t);
+    // A spinoff is a session of one task (a spinoff is requested for one): named after it, unless it already has a name
+    if (s.title === defaultSessionTitle(s.id) && s.claudeTitle === null) s.title = `${t.id} ${t.title}`.slice(0, 200);
     event.text = `spinoff of „${from.title}”: „${s.title}”`;
     event.delivery = { state: 'delivered', sessionIds: [s.id], deliveredTo: [s.id] };
     ctx.event(event);

@@ -561,6 +561,12 @@ describe('spinoff of a task into a new session', () => {
     expect(takeDeliveries(engine, S1).events).toHaveLength(0);
   });
 
+  it('names the new session after its task: the id and the title', () => {
+    const { engine, prompt } = asked();
+    checkPrompt(engine, S2, prompt, place);
+    expect(engine.session(S2).title).toBe('PRJ-1 Jeden');
+  });
+
   it('refuses it in the asking session, in another project or no project, a second time, and in another session once taken', () => {
     const { engine, prompt } = asked();
     expect(checkPrompt(engine, S1, prompt, place).block).toMatch(/starts a new session/);
