@@ -147,7 +147,6 @@ export interface TreeRowsOptions {
   filter: TaskFilter;
   facets: FacetValues;
   collapsed: ReadonlySet<string>;
-  hideClosedBranches: boolean;
 }
 
 /** Flattened tree for display; the filter keeps ancestors of matching tasks as context. */
@@ -155,12 +154,8 @@ export function treeRows(index: TaskIndex, options: TreeRowsOptions): TreeRow[] 
   const active = isFilterActive(options.filter);
   const rows: TreeRow[] = [];
   const matches = (t: Task) => taskMatches(t, options.filter, options.facets);
-  /** Whether the task gets a row: not a hidden closed branch, and matching or holding a match */
-  const shown = (task: Task) => {
-    const below = descendants(index, task.id);
-    if (options.hideClosedBranches && isClosed(task.status) && below.every(t => isClosed(t.status))) return false;
-    return !active || matches(task) || below.some(matches);
-  };
+  /** Whether the task gets a row: matching or holding a match */
+  const shown = (task: Task) => !active || matches(task) || descendants(index, task.id).some(matches);
   const walk = (task: Task, depth: number) => {
     if (!shown(task)) return;
     const hit = !active || matches(task);

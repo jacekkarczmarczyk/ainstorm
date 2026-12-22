@@ -85,7 +85,7 @@ describe('facetCounts', () => {
 });
 
 describe('treeRows', () => {
-  const base = { facets, collapsed: new Set<string>(), hideClosedBranches: false, filter: EMPTY_FILTER };
+  const base = { facets, collapsed: new Set<string>(), filter: EMPTY_FILTER };
 
   it('flattens the tree with depth', () => {
     expect(treeRows(index, base).map(r => `${r.depth}:${r.task.id}`)).toEqual(['0:P-1', '1:P-2', '1:P-3', '2:P-4', '0:P-5', '1:P-6']);
@@ -95,10 +95,6 @@ describe('treeRows', () => {
     const rows = treeRows(index, { ...base, collapsed: new Set(['P-1']) });
     expect(rows.map(r => r.task.id)).toEqual(['P-1', 'P-5', 'P-6']);
     expect(rows[0]!.hasChildren).toBe(true);
-  });
-
-  it('hides fully closed branches on request', () => {
-    expect(treeRows(index, { ...base, hideClosedBranches: true }).map(r => r.task.id)).toEqual(['P-1', 'P-3']);
   });
 
   it('keeps ancestors of matches as context and expands them even when collapsed', () => {

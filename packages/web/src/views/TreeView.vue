@@ -12,7 +12,7 @@ const { session, taskId, selectTask } = useSelection();
 
 const rows = computed(() => (session.value
   ? treeRows(map.sessionIndex(session.value.id), {
-    filter: ui.filter, facets: map.facets, collapsed: ui.collapsed, hideClosedBranches: false,
+    filter: ui.filter, facets: map.facets, collapsed: ui.collapsed,
   })
   : []));
 
