@@ -31,6 +31,8 @@ Package export (`package.json` `"exports": { ".": "./src/index.ts" }`), re-expor
   `markCopied(changeId)`, `reserveChangeId()`, `sessionOp(sessionId, input)`, `context(sessionId)`,
   `takeDeliveries(sessionId)`, `checkPrompt(sessionId, prompt, cwd?)`, `subscribe(listener)`,
   `backup(password, dir)`, and `restore(file, password, dir)`. It also re-exports `EngineError` from core.
+  `checkPrompt` returns `{ block, spinoff }`; `spinoff` is `true` only when the prompt is not blocked and core's
+  `checkPrompt` claimed a spinoff request.
 - `db.ts:openDatabase(path)`. `':memory:'` gives a throwaway database.
 - `http.ts:createHttpServer(options: HttpOptions)`. Its options are `daemon`, `token`, `staticDir`, `sessions?`,
   `dataDir?`, and `openFile?`.
@@ -68,19 +70,21 @@ HTTP routes (`http.ts:createHttpServer` `route`):
 | `GET /events` | token or UI | SSE `event: snapshot` with the full map on connect and on each change, plus a ping every 25 s |
 | `GET /api/snapshot` | token or UI | Returns the full `MapSnapshot`. |
 | `GET /api/mcp/tools` | token only | `{ tools: toolDefinitions() }` |
-| `/api/sessions/<uuid>/{ops,context,deliveries,prompt,tools/<name>}` | token only | `context` is GET. The others are POST. `tools/project_create` adds `openUrl`. |
+| `/api/sessions/<uuid>/{ops,context,deliveries,prompt,tools/<name>}` | token only | `context` is GET. The others are POST. `context` and `deliveries` return `{ context }`, `prompt` returns `Daemon.checkPrompt`'s `{ block, spinoff }`, and `tools/<name>` returns `ToolResult`; `tools/project_create` adds `openUrl` (`http.ts:route`). |
 | `POST /api/open-link` | token only | Optional JSON body `{ sessionId, cwd }`. Registers a session the map does not know (`op: 'start'`, `source: 'resume'`, `register: true`); returns `{ project: null, suggestion }` when the folder is in no project, else `{ url, unnamed }`. |
 | `POST /api/backup`, `POST /api/restore` | UI only | Needs `dataDir`. The restore password arrives base64-encoded in the `x-ainstorm-password` header. |
 | `POST /api/open-plan` | UI only | Opens the task's own or inherited `planPath` in the default app. |
 | `POST /api/reserve`, `POST /api/commands`, `POST /api/changes/<id>/{revert,copied}` | token or UI | UI commands (`UserCommand`), undo, and the copied-prompt mark |
-| any other `GET` | none | A static file from `staticDir`, falling back to `index.html` |
+| any other `GET` | none | A static file from `staticDir`, falling back to `index.html`; 404 when `staticDir` is `null` |
+| any other non-`GET` outside `/api/` | none | 405 |
 
 MCP tools (`mcpTools.ts:TOOLS`): `context_get`, `task_get`, `task_search`, and `task_tree` only read, and only the
 session's own project (`mcpTools.ts:scope`). An unregistered session gets the `NOT_REGISTERED` text: as an error from
 `task_get`, `task_search` and `task_tree`, as a plain result from `context_get`. The write tools in
 `mcpTools.ts:WRITE_TOOLS` each map 1:1 to a core `SessionOp` `op`: `task_create`, `task_update`, `task_link`,
 `task_commit`, `decision_add`, `criterion_set`, `question_ask`, `question_dismiss`, `session_set_running`,
-`session_queue`, `session_wait`, `session_archive`, `session_restore`, `session_continue`, `session_set_title`,
+`session_queue`, `session_wait`, `session_archive`, `session_restore`, `session_continue`, `session_spinoff`,
+`session_set_title`,
 `area_create`, `project_set_repo`, `project_set_focus`, and `project_create`.
 
 Database schema (`packages/server/migrations/*.sql`). It is applied by `db.ts:migrate`, which `db.ts:openDatabase`
@@ -95,6 +99,8 @@ calls each time the database opens:
 - `004_ui_sessions.sql` creates `ui_sessions` (`hash`, `expires_at`).
 - `005_session_continued_from.sql` adds `sessions.continued_from`.
 - `006_session_claude_title.sql` adds `sessions.claude_title`.
+- `007_session_spawned_from.sql` adds `sessions.spawned_from` (the session a spinoff was started from; `spawnedFrom`
+  in `store.ts`).
 
 ## Invariants
 
@@ -145,14 +151,19 @@ Input limits and errors:
 - Errors map to these statuses: `HttpError` gives its own status, `ZodError` and `BackupError` give 400,
   `EngineError` gives 404 for `not_found` and 409 otherwise, and anything else gives 500. A 500 is returned as
   `Internal error` without details, and a `ZodError` as `Invalid input` (`http.ts:createHttpServer`). Exception:
-  `/api/sessions/<uuid>/tools/<name>` answers 200 with `{ text, isError: true }` for every error, internal ones
-  included, and the text is the raw error message (`mcpTools.ts:callTool`); the "500 without details" rule does not
-  apply there.
+  `/api/sessions/<uuid>/tools/<name>` answers 200 with `{ text, isError: true }` for every error thrown inside
+  `mcpTools.ts:callTool`, internal ones included, and the text is the raw error message; the "500 without details"
+  rule does not apply there. Errors before `callTool` keep their HTTP status: 405 for a method other than POST, and
+  415, 413 or 400 `Invalid JSON` from `http.ts:readJson`.
 
 Static files:
 
 - A static path is resolved and must stay inside `staticDir`. Otherwise the server falls back to `index.html`
-  (`http.ts:serveStatic`). When `staticDir` is `null`, the server serves only the API.
+  (`http.ts:serveStatic`). When `staticDir` is `null`, the server serves only the API and every other GET gets 404.
+- A path that `decodeURIComponent` cannot decode gets 400 `Malformed path`.
+- Files under an `assets` directory get `Cache-Control: public, max-age=31536000, immutable`; every other file,
+  `index.html` included, gets `no-cache`.
+- Any other method than GET outside `/api/` gets 405 (`http.ts:route`).
 
 Opening a plan file:
 
@@ -181,8 +192,9 @@ Store and engine:
   (`store.ts:writeTask`, `001_init.sql`).
 - **Events are upserted with `delivery_state` only**: `store.ts:writeEvent` inserts a new event in full, but for an
   existing id it updates only `delivery_state` (and rewrites its `event_deliveries`). Any other field the engine
-  changes on an existing event (text, type, …) is not stored and is lost on restart. `sessionOps.ts:claimTransfer`
-  changes `text` this way (known issue).
+  changes on an existing event (text, type, …) is not stored and is lost on restart.
+  `packages/core/src/sessionOps.ts:claimTransfer` and `packages/core/src/sessionOps.ts:claimSpinoff` change `text`
+  this way (known issue): the rewritten text of a claimed spinoff request is lost on restart.
 - `loadSnapshot` validates database contents with `MapSnapshot.parse`, like any other input (`store.ts:loadSnapshot`).
 - `projects.next_number`, `sessions.cwd` and `sessions.transcript_path` exist in `001_init.sql` but `store.ts` never
   reads or writes them.
@@ -234,8 +246,7 @@ Imports:
 - `ainstorm.db`, plus its `-wal` and `-shm` files, is opened or created by `db.ts:openDatabase`. Startup may apply
   migrations.
 - `main.ts` writes `daemon.json` (`{ entry, pid }`) on every serving start; mode `0600` applies only when the file
-  is created. The plugin's hooks and
-  `scripts/restart-daemon.ts` read it.
+  is created. The plugin's hooks (`plugin/scripts/lib.ts`) and `scripts/restart-daemon.ts` read it.
 - `main.ts --import` deletes the imported projects (`store.ts:clearProject`) and writes the file's data before
   serving. With `--import-only`, it exits without serving. Stop a running daemon first, because it keeps the map in
   memory.
@@ -257,10 +268,11 @@ Imports:
 
 ## Verification
 
-- Unit and integration tests (the vitest project `server`, `packages/server/test/**/*.test.ts`):
+- Unit and integration tests (the vitest project `server` in the root `vitest.config.ts`,
+  `packages/server/test/**/*.test.ts`):
   `pnpm test --project server`, or the whole suite with `pnpm test`.
 - Type check: `pnpm --filter @ainstorm/server run typecheck` (`tsc -p tsconfig.json`), or `pnpm typecheck` for all
   packages.
 - Real daemon with the built UI: run `pnpm build` first, then `pnpm e2e:daemon`. It starts
   `main.ts --port 4478 --home .daemon-test --import packages/web/src/fixtures/map.json`
-  (`playwright.daemon.config.ts`).
+  (`playwright.daemon.config.ts` in the repo root).
