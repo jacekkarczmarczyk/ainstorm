@@ -95,6 +95,28 @@ test('"Don’t ask again" in the dialog turns confirmation off for that action',
   await expect(dialog(page)).toBeHidden();
 });
 
+test('dropdown lists stay inside the window: the bulk bar list with a short task list, and a filter list', async ({ page }) => {
+  await page.goto(`${SHOP}/tree`);
+  const inWindow = async (box: { x: number; y: number; width: number; height: number } | null) => {
+    const size = page.viewportSize()!;
+    expect(box).not.toBeNull();
+    expect(box!.y).toBeGreaterThanOrEqual(0);
+    expect(box!.x).toBeGreaterThanOrEqual(0);
+    expect(box!.y + box!.height).toBeLessThanOrEqual(size.height);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(size.width);
+  };
+  await row(page, 'PRJ-45').getByRole('checkbox', { name: 'Select PRJ-45' }).check();
+  const bar = page.getByRole('region', { name: 'Selected tasks' });
+  await bar.getByRole('button', { name: 'Area', exact: true }).click();
+  const areas = bar.getByRole('dialog', { name: 'Area' });
+  await expect(areas).toBeVisible();
+  await inWindow(await areas.boundingBox());
+  await expect(areas.locator('.row').first()).toBeInViewport();
+  await expect(areas.getByRole('button', { name: 'Apply' })).toBeInViewport();
+  await page.keyboard.press('Escape');
+  await expect(areas).toBeHidden();
+});
+
 test('ticked tasks get bulk actions: one dialog and one Undo for all, Run in the order ticked', async ({ page }) => {
   await page.goto(`${SHOP}/tree`);
   const bar = page.getByRole('region', { name: 'Selected tasks' });

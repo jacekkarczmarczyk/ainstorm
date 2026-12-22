@@ -52,7 +52,8 @@ const onMenuClick = (e: MouseEvent) => { if ((e.target as HTMLElement).closest('
 .more { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: -1px; padding-inline: 7px; }
 .main:hover, .more:hover, .main:focus-visible, .more:focus-visible { position: relative; z-index: 1; }
 .menu {
-  position: absolute; z-index: 20; bottom: calc(100% + 6px); right: 0; min-width: 180px; padding: 4px; display: grid; gap: 1px;
+  position: fixed; inset: auto; margin: 0; position-area: block-start span-inline-start; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  min-width: 180px; max-height: min(420px, 70vh); overflow: auto; padding: 4px; display: grid; gap: 1px;
   background: var(--panel); border: 1px solid var(--line-strong); border-radius: 8px; box-shadow: 0 8px 28px rgb(0 0 0 / .18);
 }
 .menu :slotted([role="menuitem"]) {

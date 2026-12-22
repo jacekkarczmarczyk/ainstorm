@@ -168,8 +168,8 @@ const areas = computed(() => [...new Set([...projectAreas(map.snapshot, props.se
 .run:disabled { opacity: .5; cursor: default; }
 /* A list, not a button: the native options take their colours from it, so it keeps the panel background */
 select.btn { padding-right: 4px; background: var(--panel); }
-/* The lists are the size of the filter dropdowns and open upwards: the bar sits at the bottom */
-.pick :deep(.dd-pop) { top: auto; bottom: calc(100% + 4px); left: auto; right: 0; }
+/* The lists are the size of the filter dropdowns, aligned to the right of their button */
+.pick :deep(.dd-pop) { position-area: block-end span-inline-start; }
 .warning { margin: 0; display: flex; gap: 6px; align-items: flex-start; color: var(--s-blocked); font-size: var(--fs-s); font-weight: 500; white-space: normal; }
 .warning svg { flex: none; margin-top: 2px; }
 /* The type's colour swatch, as in the type filter */

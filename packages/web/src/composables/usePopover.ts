@@ -1,4 +1,4 @@
-import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { nextTick, onBeforeUnmount, onMounted, ref, useId } from 'vue';
 
 /**
  * A dropdown with a search box: opening clears the search and focuses it, a click outside the root closes it.
@@ -9,12 +9,22 @@ export function usePopover(onOpen?: () => void) {
   const query = ref('');
   const root = ref<HTMLElement | null>(null);
   const search = ref<HTMLInputElement | null>(null);
+  // The list (`.dd-pop` or `[role="menu"]` in the root) goes to the top layer (popover="manual") and is anchored to the root:
+  // no `overflow` cuts it, and it flips to where there is room (see `.dd-pop` in base.css)
+  const anchor = `--dd-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
   async function toggle() {
     open.value = !open.value;
     query.value = '';
     if (!open.value) return;
     await nextTick();
+    const pop = root.value?.querySelector<HTMLElement>('.dd-pop, [role="menu"]');
+    if (root.value && pop) {
+      root.value.style.setProperty('anchor-name', anchor);
+      pop.style.setProperty('position-anchor', anchor);
+      pop.setAttribute('popover', 'manual');
+      pop.showPopover();
+    }
     search.value?.focus();
     onOpen?.();
   }

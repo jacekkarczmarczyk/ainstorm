@@ -83,7 +83,10 @@ input:not([type="checkbox"], [type="radio"]):focus-visible, textarea:focus-visib
   cursor: pointer; display: inline-flex; gap: 6px; align-items: center; color: var(--ink);
 }
 .dd-pop {
-  position: absolute; top: calc(100% + 4px); left: 0; display: flex; flex-direction: column;
+  /* In the top layer (popover="manual", see usePopover), under the opening control; flips where there is no room */
+  position: fixed; inset: auto; margin: 0; position-area: block-end span-inline-end;
+  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  max-height: min(420px, 70vh); overflow: visible; padding: 0; display: flex; flex-direction: column;
   background: var(--panel); border: 1px solid var(--line-strong); border-radius: 8px; box-shadow: 0 8px 28px rgb(0 0 0 / .18);
 }
 /* Number tiles of the overviews */

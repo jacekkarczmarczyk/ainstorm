@@ -159,7 +159,7 @@ ul {
 /* At the right end of the row: the list opens leftwards, so it stays on the page */
 .add { justify-self: end; }
 .add :deep(.dd-trigger) { padding: 2px 8px; font-size: var(--fs-s); }
-.add :deep(.dd-pop) { left: auto; right: 0; }
+.add :deep(.dd-pop) { position-area: block-end span-inline-start; }
 .sessions { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
 /* With sessions on several lines the name and status stay at the top, level with the first line */
 .several .row { align-items: start; }

@@ -79,7 +79,7 @@ function next() {
 :deep(.footer) { border-radius: 0 0 8px 8px; }
 .field :deep(.picker) { flex: 1; min-width: 0; }
 .field :deep(.trigger) { max-width: 100%; }
-.field :deep(.dd-pop) { right: 0; width: auto !important; max-height: 360px; }
+.field :deep(.dd-pop) { position-area: block-end span-inline-start; width: auto !important; max-height: min(360px, 70vh); }
 .help { margin: 0; font-size: var(--fs-s); color: var(--muted); }
 .actions { display: flex; gap: 8px; justify-content: flex-end; }
 </style>
